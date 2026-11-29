@@ -20,9 +20,11 @@ type Prop = {
     onRenameClick: () => void,
     success: boolean,
     message: string,
+    // Shown on the front in place of "Seen…", e.g. when their week can't be loaded.
+    notice?: string,
 }
 
-function ContactCard({ name, lastSeen, status, group, trash, flipped, flipOver, cantFlip, onOpenCalendar, onRemove, renameValue, onRenameChange, onRenameKeyDown, onRenameClick, success, message }: Prop) {
+function ContactCard({ name, lastSeen, status, group, trash, flipped, flipOver, cantFlip, onOpenCalendar, onRemove, renameValue, onRenameChange, onRenameKeyDown, onRenameClick, success, message, notice }: Prop) {
     const seen = lastSeen == "Untracked" ? "Not seen yet" : `Seen ${lastSeen}`;
     const face = "absolute inset-0 hide-back flex items-center gap-3 px-3 rounded-2xl border bg-card transition duration-200";
 
@@ -37,7 +39,10 @@ function ContactCard({ name, lastSeen, status, group, trash, flipped, flipOver, 
                     <Avatar name={name} status={status} group={group} />
                     <div className="min-w-0 flex-1">
                         <div className="font-medium truncate leading-tight">{name}</div>
-                        <div className="text-xs text-muted truncate mt-0.5">{group ? "Group · " : ""}{seen}</div>
+                        {notice ?
+                            <div role="alert" title={notice} className="text-[11px] leading-tight text-berry line-clamp-2 mt-0.5">{notice}</div> :
+                            <div className="text-xs text-muted truncate mt-0.5">{group ? "Group · " : ""}{seen}</div>
+                        }
                     </div>
                     {trash ?
                         <span className="flex items-center gap-1 text-xs font-medium text-berry">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import ContactCard from './ContactCard';
 import { api } from '../../../interceptor/interceptor';
+import axios from 'axios';
 import type { busyDates } from '../../../types/types';
 
 type prop = {
@@ -30,6 +31,7 @@ function GroupBlock({setDeletedGroupName, last_seen, id, changed_name, status, o
     const [ cantFlip, lockFlip ] = useState(false);
     const [ lastSeenState, changeLastSeen ] = useState(last_seen);
     const [ statusState, changeStatus ] = useState(status);
+    const [ calendarError, setCalendarError ] = useState("");
 
     const handleEnter = async (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Enter") {
@@ -69,22 +71,29 @@ function GroupBlock({setDeletedGroupName, last_seen, id, changed_name, status, o
     }
 
     const handleOpenCalendar = async () => {
-        const taken_slots = await api.get(`/friend/get-group-availabilities`, {params: {friend_ids: JSON.stringify(id), start_date: startWeek, end_date: endWeek}, withCredentials: true});
-        const events = taken_slots.data.data.flatMap((b: busyDates[]) => (
-            b.map((c: busyDates) => (
-                {
-                    start: c.start, 
-                    end: c.end,
-                    display: "background",
-                    backgroundColor: "rgba(212, 82, 106, 0.22)",
-                    overlap: false,
-                }
-            ))
-        ));
-        
-        setBusyDates(events);
-        setGroupCalendarId(id);
-        openGroupCalendar(true);
+        setCalendarError("");
+
+        try {
+            const taken_slots = await api.get(`/friend/get-group-availabilities`, {params: {friend_ids: JSON.stringify(id), start_date: startWeek, end_date: endWeek}, withCredentials: true});
+            const events = taken_slots.data.data.flatMap((b: busyDates[]) => (
+                b.map((c: busyDates) => (
+                    {
+                        start: c.start, 
+                        end: c.end,
+                        display: "background",
+                        backgroundColor: "rgba(212, 82, 106, 0.22)",
+                        overlap: false,
+                    }
+                ))
+            ));
+            
+            setBusyDates(events);
+            setGroupCalendarId(id);
+            openGroupCalendar(true);
+        } catch (err) {
+            // e.g. a member's Google session expired: say so instead of doing nothing.
+            setCalendarError((axios.isAxiosError(err) && err.response?.data?.error) || "Couldn't load the group's week. Try again.");
+        }
     }
 
     const handleClick = () => {
@@ -113,6 +122,7 @@ function GroupBlock({setDeletedGroupName, last_seen, id, changed_name, status, o
             onRenameClick={() => {showSuccessfulChange(false); setErrorMessage(""); setSuccessMessage("")}}
             success={successfulChange}
             message={successfulChange ? successMessage : errorMessage}
+            notice={calendarError}
         />
     )
 }
