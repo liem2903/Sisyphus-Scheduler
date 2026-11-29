@@ -1,5 +1,6 @@
-import { Clipboard } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react'; 
+import { Check, Copy, Send } from 'lucide-react';
+import Modal from '../global_components/Modal';
+import { useState, useEffect } from 'react';
 import { api } from '../../../interceptor/interceptor';
 
 type Prop = {
@@ -12,27 +13,32 @@ function AddFriend({openAddFriends, code}: Prop) {
     const [ error, setError ] = useState(false);
     const [ errorMessage, setErrorMessage ] = useState("");
     const [ successfulCopy, setCopySuccessful ] = useState(false);
+    const [ sent, setSent ] = useState(false);
 
-    const textFocus = useRef<HTMLInputElement | null >(null);
-    
     useEffect(() => {
         if (friendCode.length > 8) {
             typeFriendCode(friendCode.slice(0, 8))
         } 
     }, [friendCode])
 
+    const sendRequest = async () => {
+        if (friendCode == "") return;
+
+        try {
+            await api.post(`/friend/post-friend-request`, {code: friendCode}, {withCredentials: true});
+            setSent(true);
+        } catch (err: any) {
+            setErrorMessage(err.response.data.error);
+            setError(true);
+        }
+
+        typeFriendCode("");
+    }
+
     const handleKeyDown = async (e: any) => {
         if (e.key === "Enter") {
             e.preventDefault();
-
-            try {
-                await api.post(`/friend/post-friend-request`, {code: friendCode}, {withCredentials: true});
-            } catch (err: any) {
-                setErrorMessage(err.response.data.error);
-                setError(true);
-            }
-                
-            typeFriendCode("");
+            await sendRequest();
         }
     }
 
@@ -45,34 +51,46 @@ function AddFriend({openAddFriends, code}: Prop) {
         setCopySuccessful(true);
     }
 
-    return <>
-        <div className="inset-0 absolute z-1008 flex justify-center items-center">
-            <div className="inset-0 absolute bg-black/50" onClick={() => openAddFriends(false)}/>
-            <div className="absolute w-[clamp(17rem,25vw,100rem)] overflow-scroll z-100 no-scrollbar bg-[#3B1F0E] rounded-lg pt-[clamp(1rem,3vh,100rem)] pb-[clamp(1rem,3vh,100rem)] flex-col flex items-center shadow-[inset_0_4px_5px_0_rgba(0,0,0,0.3)] ">
-                
-                <>
-                    <div className='bg-[#F5ECD7] w-[clamp(12rem,20vw,100rem)] rounded-sm flex-col flex items-center relative transition duration-500 shadow-[inset_0_15px_5px_0_rgba(0,0,0,0.1)]' onClick={() => setCopySuccessful(false)}> 
-                        <div className="text-[clamp(1rem,1.5vw,2rem)] text-[#3B1F0E] pl-[1vw] pt-[0.5vh]"> 
-                            My Friend Code 
-                        </div> 
-                        <div className='flex'>
-                            <div className='pl-[1vw] text-[clamp(1rem,1.5vw,2rem)] text-[#3B1F0E] hover:cursor-text' ref={textFocus}> {code} </div>
-                            <button className="w-[clamp(1rem,3vw,3rem)] aspect-4/3 rounded-full flex justify-center items-center absolute right-[0.75vw] bottom-[1vh] hover:cursor-pointer z-20 bg-[#4A7C59] transition duration-250 shadow-[0_4px_40px_0_rgba(0,0,0,0.4)] hover:ring-2 hover:ring-[#4A7C59] hover:ring-offset-2 hover:ring-offset-black/40" onClick={copy}> <Clipboard size="2vw"/> </button>
-                            <div className={['w-[7vw] bg-[#4A7C59] rounded-full flex justify-center items-center absolute right-0 bottom-1 z-10 text-[#F5ECD7] transition duration-150 opacity-0 text-[clamp(0.5rem,2vw,1rem)]', successfulCopy ? "opacity-100 transform translate-y-[-2.5vw] shadow-[0_4px_40px_0_rgba(0,0,0,0.4)]"  : ""].join(" ")}> Copied! </div>
-                        </div>
-                    </div>
+    return (
+        <Modal onClose={() => openAddFriends(false)} title="Add a friend" subtitle="Swap codes to see when you’re both free.">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-2">Your code</div>
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-dashed border-line bg-paper pl-4 pr-2 py-2">
+                <div className="flex-1 font-display text-2xl font-bold tracking-[0.2em] select-text">{code || "········"}</div>
+                <button
+                    onClick={copy}
+                    className={["h-9 px-3 rounded-full text-sm font-medium flex items-center gap-1.5 transition cursor-pointer active:scale-95", successfulCopy ? "bg-sage text-white" : "bg-card border border-line hover:border-ink/20"].join(" ")}
+                >
+                    {successfulCopy ? <><Check size={15} className="animate-pop" /> Copied</> : <><Copy size={15} /> Copy</>}
+                </button>
+            </div>
 
-                    <div className='bg-[#F5ECD7] w-[clamp(12rem,20vw,100rem)] flex text-center flex-col mt-[3vh] rounded-md transition duration-500 shadow-[0_4px_40px_0_rgba(0,0,0,0.2)]'> 
-                        <div className="justify-center text-[#3B1F0E] pb-[1vh] pt-[1vh]"> <input type="search" placeholder="Type friend's code here" className='w-7/8 rounded-full text-center focus:outline-0 text-[clamp(0.8rem,1vw,2rem)]' value={friendCode} onClick={() => {setError(false); setErrorMessage("")}} onChange={(e) => typeFriendCode(e.target.value)} onKeyDown={handleKeyDown}/> </div>
-                    </div>
-
-                    {error && <div className='text-red-500 font-extrabold text-[0.65vw] underline'> {errorMessage} </div>}
-
-                </>
-                                
-            </div> 
-        </div>
-    </>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted mt-6 mb-2">Their code</div>
+            <div className={["flex items-center gap-2 rounded-2xl border bg-card pl-4 pr-1.5 h-12 transition", error ? "border-berry/50" : "border-line focus-within:border-sage/50 focus-within:shadow-[0_0_0_4px_rgba(74,124,89,0.10)]"].join(" ")}>
+                <input
+                    type="search"
+                    placeholder="8-character code"
+                    autoFocus
+                    className="flex-1 min-w-0 bg-transparent font-display tracking-[0.15em] placeholder:tracking-normal placeholder:font-sans placeholder:text-muted/80 focus:outline-none"
+                    value={friendCode}
+                    onClick={() => {setError(false); setErrorMessage(""); setSent(false)}}
+                    onChange={(e) => {typeFriendCode(e.target.value); setSent(false); setError(false)}}
+                    onKeyDown={handleKeyDown}
+                />
+                <button
+                    aria-label="Send request"
+                    onClick={sendRequest}
+                    disabled={friendCode == ""}
+                    className="size-9 rounded-full bg-sage text-white flex items-center justify-center transition hover:bg-sage-dark active:scale-90 disabled:opacity-30 cursor-pointer disabled:cursor-default"
+                >
+                    <Send size={15} className="-translate-x-px translate-y-px" />
+                </button>
+            </div>
+            <div className="h-5 mt-2 text-sm">
+                {error && <span className="text-berry">{errorMessage}</span>}
+                {sent && !error && <span className="text-sage font-medium animate-rise inline-block">Request sent! Fingers crossed.</span>}
+            </div>
+        </Modal>
+    )
 }
 
 export default AddFriend;

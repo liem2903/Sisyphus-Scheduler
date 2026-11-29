@@ -10,7 +10,7 @@ export function GoogleButton() {
     }
 
     return (
-        <button className="gsi-material-button w-[clamp(25rem,45vw,80rem)]" style={{width: "400"}} onClick={() => handleClick()} disabled={clicked}>
+        <button className="gsi-material-button w-72 sm:w-80" onClick={() => handleClick()} disabled={clicked}>
             <div className="gsi-material-button-state"></div>
             <div className="gsi-material-button-content-wrapper">
                 <div className="gsi-material-button-icon">

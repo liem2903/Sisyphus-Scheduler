@@ -15,11 +15,11 @@ function ProtectedRoute() {
     }, [status, navigate])
 
     if (status == 'loading') {
-        return  <div className="flex items-center justify-center h-screen"> <Spinner/> </div>
+        return  <div className="flex items-center justify-center min-h-dvh bg-paper"> <Spinner/> </div>
     } else {
         return (
             <>
-                <div className="h-screen overflow-hidden flex flex-col">
+                <div className="h-dvh overflow-hidden flex flex-col bg-paper">
                     <Header/>
                     <Outlet/>  
                 </div> 

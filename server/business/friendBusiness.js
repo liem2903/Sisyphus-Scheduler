@@ -175,7 +175,7 @@ export async function changeFriendNameBusiness(user_id, id, name) {
 
 export async function getAvailabilitiesBusiness(my_id, my_google_id, friend_id, start_date, end_date) {
     try {
-        isFriends(my_id, friend_id); 
+        await isFriends(my_id, friend_id);
         const { expiry_time, time_zone } = await redis.get(`google:access:${friend_id}`);
 
         if (Date.now() >= expiry_time) {
@@ -202,10 +202,12 @@ export async function getAvailabilitiesBusiness(my_id, my_google_id, friend_id, 
 
 export async function getGroupAvailabilitiesBusiness(my_id, my_google_id, friend_ids, start_date, end_date, own_time_zone) {
     try {   
+        // Check every friendship before touching anyone's calendar token.
+        await Promise.all(friend_ids.map((friend_id) => isFriends(my_id, friend_id)));
+
         let my_busy = await getBusyPeriods(my_google_id, own_time_zone, start_date, end_date);
 
         let friends_busy = await Promise.all(friend_ids.map(async (friend_id) => {
-            isFriends(my_id, friend_id);
 
             const { expiry_time, time_zone } = await redis.get(`google:access:${friend_id}`);
 
@@ -228,7 +230,7 @@ export async function getGroupAvailabilitiesBusiness(my_id, my_google_id, friend
         return available;
     } catch (err) {
         console.log(err.message);
-        return
+        throw new Error("They are not friends");
     }
 }
 
@@ -246,23 +248,15 @@ export async function getFriendFromNameBusiness(my_id, name, exact) {
 }
 
 export async function createFriendGroupBusiness(groupName, friends, myId) {    
-    try {
-        // Generate random group id. Use this in the thingie.
-        const groupId = crypto.randomUUID();
+    let groupId = crypto.randomUUID();
 
-        while (!await checkGroupId(groupId)) {
-            groupId = crypto.randomUUID();
-        }
-
-        Promise.all(friends.map((friend) => {
-            let name = friend.friend_name
-            let friendId = friend.friend_id
-
-            createFriendGroupData(groupName, name, friendId, myId, groupId);
-        }));        
-    } catch (err) {
-        console.log(err.message);
+    while (!await checkGroupId(groupId)) {
+        groupId = crypto.randomUUID();
     }
+
+    await Promise.all(friends.map((friend) =>
+        createFriendGroupData(groupName, friend.friend_name, friend.friend_id, myId, groupId)
+    ));
 }
 
 export async function unfriendBusiness(id, unfriend_id) {

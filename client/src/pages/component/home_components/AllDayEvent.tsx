@@ -1,4 +1,6 @@
-import { useState, type SetStateAction } from "react";
+import { type SetStateAction } from "react";
+import { X } from "lucide-react";
+import { tintFor } from "../../../helpers/palette";
 
 type Prop = {
     eventName: string,
@@ -9,17 +11,23 @@ type Prop = {
 }
 
 export default function AllDayEvent({eventName, eventId, deletePopup, setAllDay, setDeletedEvent}: Prop) {
-    const [ hover, setHover ] = useState(false);
-
     const handleClick = () => {
         setAllDay(true);
         setDeletedEvent(eventId);
         deletePopup(true);
-    }   
+    }
 
-    return <>
-        <div className="bg-[#4A7C59]/70 truncate min-w-0 rounded-full ml-[1vw] text-[#FFF8F0] pl-[1.5vw] mr-[1vw] pb-[1vh] pt-[1vh] mb-[1vh] duration-500 transition shadow-[0_4px_40px_0_rgba(0,0,0,0.3)] hover:bg-[#8B3A3A]/80 hover:justify-center hover:items-center hover:cursor-pointer hover:animate-pulse" onMouseOver={() => setHover(true)} onMouseLeave={() => setHover(false)} onClick={() => handleClick()}>
-            {hover ? <div className="font-bold italic w-17/18 flex justify-center"> Delete Event </div>  : `${eventName}`} 
-        </div>
-    </>
+    const tint = tintFor(eventName);
+
+    return (
+        <button
+            onClick={() => handleClick()}
+            title="Remove event"
+            className={["group max-w-full flex items-center gap-1.5 rounded-full pl-3 pr-2 py-1 text-sm font-medium bg-card border border-line transition duration-200 animate-pop cursor-pointer hover:border-berry/40 hover:bg-berry-soft"].join(" ")}
+        >
+            <span className={["size-2 rounded-full shrink-0 group-hover:bg-berry", tint.solid].join(" ")} />
+            <span className="truncate">{eventName}</span>
+            <X size={14} className="shrink-0 text-muted group-hover:text-berry group-hover:rotate-90 transition" />
+        </button>
+    )
 }

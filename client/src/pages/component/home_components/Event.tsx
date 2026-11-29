@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { tintFor } from "../../../helpers/palette";
 
 type Prop = {
     duration: string
@@ -10,29 +11,39 @@ type Prop = {
     setAllDay: React.Dispatch<React.SetStateAction<boolean>>,
 }
 
+function formatDuration(duration: string) {
+    const hours = Number(duration);
+    if (!hours) return "All day";
+    if (hours < 1) return `${Math.round(hours * 60)} min`;
+    return `${+hours.toFixed(1)} ${hours == 1 ? "hr" : "hrs"}`;
+}
+
 function Event ({action, duration, timeStart, deletePopup, id, setDeletedEvent, setAllDay}: Prop) {
     const handleClick = () => {
         setAllDay(false);
         setDeletedEvent(id);
         deletePopup(true);
-    }   
+    }
 
-    const [ hovered, setHover ] = useState(false);
-    return ( 
-        <div className="flex flex-1 items-center rounded-full pt-[1vh] pb-[1vh] pr-[1vw] bg-[#F5ECD7]/80 mr-[1vw] pl-[0.5vw] transition duration-500 shadow-[0_4px_px_0_rgba(0,0,0,0.2)] min-h-[8vh] hover:bg-[#8B3A3A]/80 hover:justify-center hover:items-center hover:cursor-pointer hover:animate-pulse" onMouseOver={() => setHover(true)} onMouseLeave={() => setHover(false)} onClick={() => handleClick()}>
-            {hovered ? <div className="font-bold italic w-17/18 flex justify-center"> Delete Event </div> : <div className="ml-5 flex text-[#3B1F0E] rounded-full shadow-[0_4px_25px_0_rgba(0,0,0,0.3)] w-17/18 bg-[#4A7C59]/50">
-                <div className="flex justify-center items-center bg-[#4A7C59] rounded-full pl-[1vw] pr-[1vw] font-semibold shadow-[inset_0_4px_15px_0_rgba(0,0,0,0.25)]">
-                    <div className="flex flex-col items-center text-[clamp(1rem,1.25vw,2rem)] min-w-0">
-                        <div className="text-[#F5ECD7]"> {parseInt(timeStart) ? timeStart : "Today"} </div> 
-                    </div>        
-                </div>   
+    const tint = tintFor(action);
 
-                <div className="ml-5 flex flex-col justify-between truncate">
-                    <div className="font-bold text-[clamp(1rem,1.25vw,2rem)] text-[#3B1F0E] pr-[1vw]"> {action} </div> 
-                    <div className="font-extralight text-[clamp(1rem,1vw,2rem)] text-[#3B1F0E] min-w-0"> {parseInt(duration) ? (parseInt(duration) == 1 ? `For ${duration} hour ` : `For ${duration} hours`) : 'Whole Day'} </div>
+    return (
+        <button
+            data-shot="event"
+            onClick={() => handleClick()}
+            className={["group relative w-full flex items-center gap-3 rounded-2xl pl-2 pr-3 py-2.5 text-left transition duration-200 animate-pop cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_6px_16px_-8px_rgba(42,37,32,0.35)] hover:bg-berry-soft", tint.soft].join(" ")}
+        >
+            <span className={["w-1.5 self-stretch rounded-full transition group-hover:bg-berry", tint.solid].join(" ")} />
+            <div className="min-w-0 flex-1">
+                <div className="font-medium truncate">{action}</div>
+                <div className="text-xs text-muted">
+                    {parseInt(timeStart) ? timeStart.toLowerCase() : "Today"} · {formatDuration(duration)}
                 </div>
-            </div>}
-        </div>
+            </div>
+            <span className="flex items-center gap-1 text-xs font-medium text-berry opacity-0 translate-x-1 transition group-hover:opacity-100 group-hover:translate-x-0">
+                <Trash2 size={15} /> <span className="hidden sm:inline">Remove</span>
+            </span>
+        </button>
     )
 }
 

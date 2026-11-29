@@ -89,32 +89,48 @@ function FriendChecker({setDeletedFriendName, friendlist, setFriendList, setUnfr
         });
     }, [])
 
+    const formatSeen = (last_seen: string) => last_seen != "Untracked" ? (parseInt(last_seen) > 1 ? `${last_seen} days ago` : `${last_seen} day ago`) : last_seen;
+    const isEmpty = friendlist.length == 0 && groups.length == 0;
+
     return <>
     {loading ? <FriendCheckerSkeleton/> :
-    <div className="flex justify-center w-full lg:flex-1 mx-4 lg:mx-[2vw] pt-4 lg:pt-[5vh] pb-4 lg:pb-0 text-[#572e15]">
-        <div className="border border-[#4A7C59] bg-[#3B1F0E] overflow-clip h-[60vh] lg:h-[81vh] flex flex-col w-full lg:w-[clamp(0.5em,15vw,100rem)] rounded-2xl lg:rounded-[1vw] shadow-[0_4px_25px_0_rgba(0,0,0,0.2)]">                   
-            <div className="h-full flex flex-col">
-                <div className="flex-col gap-2 lg:gap-[1vw] flex overflow-y-scroll no-scrollbar h-[50vh] lg:h-[73vh]">
-                    <div className={["flex sticky top-0 z-[1006] bg-[#3B1F0E] pt-2 lg:pt-[1vh]", trash ? "bg-[#3B1F0E]" : ""].join(" ")}> 
-                        <div className="flex justify-end font-bold underline w-3/5 text-sm lg:text-[clamp(0.5rem,1vw,5rem)] text-[#FFF8F0]">
-                            Friends 
-                        </div>    
-                        <div className="flex flex-1 justify-end pr-3 lg:pr-[1vw]">
-                            <RequestsButton friendRequests={friendRequests} setRequests={setFriendRequests} setFriendList={setFriendList}/>
-                        </div>
-                    </div>
-                    {friendlist.map((val) =>  <FriendBlock key={val.id} setDeletedFriendName={setDeletedFriendName} setUnfriendId={setUnfriendId} openUnfriend={openUnfriend} trash={trash} setCalendarId={setCalendarId} openCalendar={openCalendar} last_seen={val.last_seen != "Untracked" ? (parseInt(val.last_seen) > 1 ? `${val.last_seen} days ago` : `${val.last_seen} day ago`) : val.last_seen} id={val.id} changed_name={val.changed_name} status={val.status} setBusyDates={setBusyDates} startWeek={startWeek} endWeek={endWeek}/>)}
-                    {groups.map((group) => <GroupBlock key={group.id} setDeletedGroupName={setDeletedGroupName} setGroupDelete={setGroupDelete} setDeletedGroup={setDeletedGroup} trash={trash} setGroupCalendarId={setGroupCalendarId} openGroupCalendar={openGroupCalendar} last_seen={group.last_seen} id={group.user_ids} changed_name={group.group_name} status={group.status} setBusyDates={setBusyDates} startWeek={startWeek} endWeek={endWeek} groupId={group.id}></GroupBlock>)}
-                </div>     
-
-                <div className="flex justify-end pr-4 lg:pr-[2vw] items-center gap-x-2 lg:gap-x-[0.5vw] flex-1 py-3 lg:py-0">
-                    <GroupButton openAddGroup={openAddGroup}/> 
-                    <AddFriendButton openAddFriends={openAddFriends}/>
-                    <UnfriendButton setTrashMode={setTrashMode} trash={trash}/>
-                </div>               
-            </div>                      
+    <aside className="w-full lg:w-80 xl:w-88 shrink-0 flex flex-col bg-card border border-line rounded-3xl shadow-[0_1px_2px_rgba(42,37,32,0.04)] max-h-[80dvh] lg:max-h-none lg:h-full overflow-hidden">
+        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+            <div className="flex items-baseline gap-2">
+                <h2 className="font-display text-xl font-bold tracking-tight">Friends</h2>
+                <span className="text-sm text-muted tabular-nums">{friendlist.length + groups.length}</span>
+            </div>
+            <RequestsButton friendRequests={friendRequests} setRequests={setFriendRequests} setFriendList={setFriendList}/>
         </div>
-    </div> }
+
+        <div className={["grid transition-all duration-300", trash ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"].join(" ")}>
+            <div className="overflow-hidden">
+                <div className="mx-4 mb-2 rounded-xl bg-berry-soft text-berry text-xs font-medium px-3 py-2">
+                    Tap a friend or group to remove it.
+                </div>
+            </div>
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto thin-scrollbar px-4 pb-4 flex flex-col gap-2">
+            {isEmpty && (
+                <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4">
+                    <div className="size-12 rounded-full bg-peach animate-bob mb-5" />
+                    <p className="font-medium">It’s quiet up here</p>
+                    <p className="text-sm text-muted mt-1">Share your friend code to start comparing calendars.</p>
+                </div>
+            )}
+            {friendlist.length > 0 && <div className="text-[11px] font-semibold uppercase tracking-wider text-muted px-1 pt-1">People</div>}
+            {friendlist.map((val) =>  <FriendBlock key={val.id} setDeletedFriendName={setDeletedFriendName} setUnfriendId={setUnfriendId} openUnfriend={openUnfriend} trash={trash} setCalendarId={setCalendarId} openCalendar={openCalendar} last_seen={formatSeen(val.last_seen)} id={val.id} changed_name={val.changed_name} status={val.status} setBusyDates={setBusyDates} startWeek={startWeek} endWeek={endWeek}/>)}
+            {groups.length > 0 && <div className="text-[11px] font-semibold uppercase tracking-wider text-muted px-1 pt-3">Groups</div>}
+            {groups.map((group) => <GroupBlock key={group.id} setDeletedGroupName={setDeletedGroupName} setGroupDelete={setGroupDelete} setDeletedGroup={setDeletedGroup} trash={trash} setGroupCalendarId={setGroupCalendarId} openGroupCalendar={openGroupCalendar} last_seen={group.last_seen} id={group.user_ids} changed_name={group.group_name} status={group.status} setBusyDates={setBusyDates} startWeek={startWeek} endWeek={endWeek} groupId={group.id}></GroupBlock>)}
+        </div>
+
+        <div className="flex items-center gap-2 border-t border-line px-4 py-3">
+            <AddFriendButton openAddFriends={openAddFriends}/>
+            <GroupButton openAddGroup={openAddGroup}/>
+            <UnfriendButton setTrashMode={setTrashMode} trash={trash}/>
+        </div>
+    </aside> }
 </>
 }
 

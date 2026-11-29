@@ -4,12 +4,19 @@ type Prop = {
     cantFlip: boolean,
 }
 
-import { ArrowLeftRight } from "lucide-react"
+import { Pencil, Undo2 } from "lucide-react"
 
 function FlipButton({flipOver, flipped, cantFlip}: Prop) {
-    return <>
-        <button disabled={cantFlip} className= {flipped ? "rounded-full w-[clamp(1rem,1vw,100rem)] h-[1vh] flex justify-center items-center hover:cursor-pointer absolute right-[0.25vw] md:top-[0.75vh] bottom-[0.75vh]" : "rounded-full w-[clamp(1rem,1vw,100rem)] h-[1vh] flex justify-center items-center hover:cursor-pointer absolute left-[0.25vw] md:top-[0.75vh] bottom-[0.75vh]" } onClick={() => {flipOver(!flipped)}}> <ArrowLeftRight size={'2vw'}/> </button> 
-    </>
+    return (
+        <button
+            disabled={cantFlip}
+            title={flipped ? "Back" : "Rename"}
+            className="size-8 shrink-0 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-paper transition cursor-pointer disabled:opacity-40"
+            onClick={(e) => { e.stopPropagation(); flipOver(!flipped); }}
+        >
+            {flipped ? <Undo2 size={16} /> : <Pencil size={15} />}
+        </button>
+    )
 }
 
 export default FlipButton;

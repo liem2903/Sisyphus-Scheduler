@@ -3,6 +3,7 @@ import SearchBar from '../component/home_components/SearchBar';
 import { api } from '../../interceptor/interceptor';
 import type { AllDayEvents, EventType } from '../../types/types';
 import { DateTime } from 'luxon';
+import { Plus, Sparkles } from 'lucide-react';
 
 type prop = {
     setAllDayEvents: React.Dispatch<React.SetStateAction<AllDayEvents[]>>,
@@ -54,11 +55,16 @@ function Events({setAllDayEvents, setEvents}: prop) {
     }
 
     return (
-        <div className="flex items-center mx-auto lg:mx-0 lg:ml-[3vw] pt-4 lg:pt-[5vh] w-[92vw] lg:w-auto">
-            <div className="relative flex justify-center items-center rounded-3xl lg:rounded-[4vw] overflow-x-hidden w-full">
-                <SearchBar query={value} setQuery={setValue} value={value} setValue={setValue} clickButton={clickButton} setAllDayEvents={setAllDayEvents} setEvents={setEvents}></SearchBar>
-                <button className={["rounded-3xl lg:rounded-[4vw] bg-[#4A7C59] border-[#181528] h-3/5 absolute right-1 lg:right-1/40 text-[#FFF8F0] font-bold text-xs lg:text-[clamp(0.8rem,1vw,7rem)] w-16 lg:w-[clamp(3rem,5vw,10rem)] shadow-[0_4px_40px_0_rgba(0,0,0,0.4)]", clicked ? "animate-pulse" : " hover:ring hover:scale-110 hover:ring-[#4A7C59]/40 hover:ring-offset-2 hover:ring-offset-black/40 transition duration-200 hover:cursor-pointer " ].join(" ")} disabled={clicked} onClick={() => {clickButton(true); handleClick()}}> <div className=''> {clicked ? <div className="animate-pulse"> Creating event... </div> : "Enter"} </div> </button>
-            </div>
+        <div className={["group flex items-center gap-2 h-14 pl-5 pr-2 bg-card border rounded-full transition duration-200 shadow-[0_1px_2px_rgba(42,37,32,0.04)]", clicked ? "border-sage/40" : "border-line focus-within:border-sage/50 focus-within:shadow-[0_0_0_5px_rgba(74,124,89,0.10)]"].join(" ")}>
+            <Sparkles size={18} className={["shrink-0 transition duration-300", clicked ? "text-sage animate-spin [animation-duration:1.6s]" : "text-peach group-focus-within:rotate-12 group-focus-within:scale-110"].join(" ")} />
+            <SearchBar query={value} setQuery={setValue} value={value} setValue={setValue} clickButton={clickButton} setAllDayEvents={setAllDayEvents} setEvents={setEvents}></SearchBar>
+            <button
+                className={["shrink-0 h-10 flex items-center gap-1.5 rounded-full bg-sage text-white text-sm font-medium px-4 transition duration-200", clicked ? "opacity-70" : "hover:bg-sage-dark active:scale-95 cursor-pointer"].join(" ")}
+                disabled={clicked}
+                onClick={() => {clickButton(true); handleClick()}}
+            >
+                {clicked ? "Adding…" : <><Plus size={16} strokeWidth={2.5} /> <span className="hidden sm:inline">Add</span></>}
+            </button>
         </div>
     )
 

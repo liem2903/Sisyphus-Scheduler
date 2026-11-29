@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import FlipButton from './FlipButton';
+import ContactCard from './ContactCard';
 import { api } from '../../../interceptor/interceptor';
 import type { busyDates } from '../../../types/types';
-import { UsersRound } from 'lucide-react';
 
 type prop = {
     last_seen: string,
@@ -31,7 +30,6 @@ function GroupBlock({setDeletedGroupName, last_seen, id, changed_name, status, o
     const [ cantFlip, lockFlip ] = useState(false);
     const [ lastSeenState, changeLastSeen ] = useState(last_seen);
     const [ statusState, changeStatus ] = useState(status);
-    const [ hovered, setHover ] = useState(false);
 
     const handleEnter = async (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Enter") {
@@ -57,7 +55,7 @@ function GroupBlock({setDeletedGroupName, last_seen, id, changed_name, status, o
                 setNewName("");
                 setErrorMessage("");
                 showSuccessfulChange(true);
-                setSuccessMessage("Successfully changed name");
+                setSuccessMessage("Renamed!");
 
                 changeLastSeen(new_seen);
                 changeStatus(duration.data.data.status);
@@ -78,7 +76,7 @@ function GroupBlock({setDeletedGroupName, last_seen, id, changed_name, status, o
                     start: c.start, 
                     end: c.end,
                     display: "background",
-                    backgroundColor: "rgba(255, 0, 0, 0.4)",
+                    backgroundColor: "rgba(212, 82, 106, 0.22)",
                     overlap: false,
                 }
             ))
@@ -97,46 +95,26 @@ function GroupBlock({setDeletedGroupName, last_seen, id, changed_name, status, o
         } 
     }
 
-    return <>
-        <div className='perspective-[1000px]'>
-            <div className={[flipped? "rotate-y-180 relative ml-[2vw] mr-[2vw] w-[clamp(1em,11vw,100em)] pt-[5vh] pb-[5vh] transform-3d duration-150": "ml-[2vw] mr-[2vw] w-[clamp(1em,11vw,100em)] pt-[5vh] pb-[5vh] relative transform-3d duration-150"].join(" ")}>                                                
-                <div className={["absolute inset-0 flex flex-col items-center bg-[#F5ECD7] rotate-y-0 hide-back transform duration-500 shadow-[0_4px_30px_0_rgba(0,0,0,0.3)] rounded-lg", hovered && !trash ? "scale-110" : "", hovered && trash ? "hover:bg-[#8B3A3A]/80 hover:justify-center hover:items-center hover:cursor-pointer hover:animate-pulse" : '', trash && !hovered ? 'border border-red-500 bg-[#F5ECD7]/80' : ''].join(" ")} onMouseOver={() => setHover(true)} onMouseLeave={() => setHover(false)} onClick={() => handleClick()}>   
-                    { trash && hovered ? <div className='text-[clamp(0.5rem,1vw,2rem)] text-center font-bold text-white italic'> Delete group </div> :
-                        <div> 
-                            <div className="flex justify-center items-center"> 
-                                <FlipButton flipped={flipped} flipOver={flipOver} cantFlip={cantFlip}/>
-                                <div className="flex flex-col">
-                                    <div className="text-[clamp(0.5rem,1vw,2rem)]"> {placeHolderName} </div>
-                                </div>  
-                                <button onClick={() => handleOpenCalendar()} className={["w-[clamp(1rem,1.25vw,100rem)] aspect-3/2 rounded-full absolute right-1 md:top-0.5 bottom-0.5 top-auto md:bottom-auto hover:cursor-pointer justify-center items-center hover:ring-2 hover:ring-violet-400/40 hover:ring-offset-2 hover:ring-offset-black/40 transition duration-200 flex", statusState === "Green" && "bg-green-400", statusState === "Orange" && "bg-orange-400", statusState === "Red" && "bg-red-400"].join(" ")}> <UsersRound/> </button>
-                            </div>
-
-                            <div className="flex gap-[0.5vw] text-[clamp(0.5rem,1vw,2rem)]">
-                                <div className='hidden xl:block'> Last Seen: </div> <div className='font-semibold'> {lastSeenState} </div>  
-                            </div>                        
-                        </div>
-                    }
-                </div>  
-
-                <div className={["absolute inset-0 flex flex-col items-center bg-[#F5ECD7] rotate-y-180 hide-back transform duration-500 shadow-[0_4px_30px_0_rgba(0,0,0,0.3)] rounded-lg", hovered && !trash ? "scale-110" : "", hovered && trash ? "hover:bg-[#8B3A3A]/80 hover:justify-center hover:items-center hover:cursor-pointer  hover:animate-pulse" : "", trash && !hovered ? 'border border-red-500 bg-[#F5ECD7]/80' : ''].join(" ")} onMouseOver={() => setHover(true)} onMouseLeave={() => setHover(false)} onClick={() => handleClick()}>
-                    {trash && hovered ? <div className='text-[clamp(0.5rem,1vw,2rem)] text-center font-bold text-white italic'> Delete group </div> : 
-                    <div className="flex justify-center items-center"> 
-                        <FlipButton flipped={flipped} flipOver={flipOver} cantFlip={cantFlip}/>
-                        <div className="flex flex-col justify-center items-center">
-                            <div className="mt-[0.5vh] text-[clamp(0.1rem,1vw,2rem)]"> 
-                                Change name: 
-                            </div>
-                            <div className='flex flex-col justify-center items-center'> 
-                                <input type="text" placeholder={placeHolderName} value={newName} onClick={() => {showSuccessfulChange(false); setErrorMessage(""); setSuccessMessage("")}} onChange={(e) => {setNewName(e.target.value)}} onKeyDown={(e) => handleEnter(e)} className={[['w-[9vw] border-2 mt-[0.5vh] text-center, focus:outline-0', successfulChange ? "border-green-500" : ""].join(" "), errorMessage.length > 0 ? "border-red-500" : ""].join(" ")}/> 
-                                <div className={['text-center font-bold text-xs pt-[0.5vh]', successfulChange ? "text-green-500" : "text-red-500"].join(" ")}> {successfulChange ? successMessage : errorMessage} </div>
-                            </div>
-                        </div>
-                    </div>
-                    }
-                </div>
-            </div>
-        </div>
-    </>
+    return (
+        <ContactCard
+            name={placeHolderName}
+            lastSeen={lastSeenState}
+            status={statusState}
+            group
+            trash={trash}
+            flipped={flipped}
+            flipOver={flipOver}
+            cantFlip={cantFlip}
+            onOpenCalendar={() => handleOpenCalendar()}
+            onRemove={() => handleClick()}
+            renameValue={newName}
+            onRenameChange={setNewName}
+            onRenameKeyDown={(e) => handleEnter(e)}
+            onRenameClick={() => {showSuccessfulChange(false); setErrorMessage(""); setSuccessMessage("")}}
+            success={successfulChange}
+            message={successfulChange ? successMessage : errorMessage}
+        />
+    )
 }
 
 export default GroupBlock;

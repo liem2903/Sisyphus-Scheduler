@@ -1,5 +1,86 @@
 @import 'tailwindcss';
 
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-google: "Roboto", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #FAF6EF;
+  --color-card: #FFFFFF;
+  --color-ink: #2A2520;
+  --color-muted: #8C847A;
+  --color-line: #EDE6DA;
+
+  --color-sage: #4A7C59;
+  --color-sage-dark: #3D684A;
+  --color-sage-soft: #E5EFE7;
+  --color-peach: #EE9B62;
+  --color-peach-soft: #FDEBDD;
+  --color-sun: #EDB93F;
+  --color-sun-soft: #FCF1D3;
+  --color-sky: #6E9FD6;
+  --color-sky-soft: #E4EDF8;
+  --color-lilac: #9F84D6;
+  --color-lilac-soft: #EEE8F9;
+  --color-berry: #D4526A;
+  --color-berry-soft: #FBE5E9;
+
+  --animate-pop: pop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-wiggle: wiggle 0.3s ease-in-out infinite alternate;
+  --animate-bob: bob 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
+  --animate-drift: drift 14s ease-in-out infinite alternate;
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.92) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes wiggle {
+    from { transform: rotate(-0.8deg); }
+    to { transform: rotate(0.8deg); }
+  }
+  @keyframes bob {
+    from { transform: translateY(0) scale(1.06, 0.94); }
+    to { transform: translateY(-22px) scale(1, 1); }
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(40px, -30px) scale(1.08); }
+  }
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    user-select: none;
+  }
+
+  input {
+    user-select: text;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sage);
+    outline-offset: 2px;
+  }
+}
+
 @layer utilities {
   .no-scrollbar {
     scrollbar-width: none;
@@ -8,152 +89,199 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-}
 
-@layer utilities {
   .hide-back {
     backface-visibility: hidden;
   }
 
-}
-
-* {
-  user-select: none;
-}
-
-@theme {
-  --font-google: "Roboto", ui-sans-serif, system-ui, sans-serif;
-}
-
-@layer utilities {
-  @keyframes colourWave {
-    0% { background-position: 0% 50%;}
-    50% { background-position: 100% 50%;}
-    100% { background-position: 0% 50%;}
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
   }
 }
 
-.animate-colour-wave {
-  animation: colourWave 6s linear infinite;
+/* Boulder rolling up (and back down) the hill on the login page. */
+@keyframes boulder-roll {
+  0%, 8% { offset-distance: 2%; transform: rotate(0deg); }
+  70%, 76% { offset-distance: 86%; transform: rotate(560deg); }
+  100% { offset-distance: 2%; transform: rotate(0deg); }
 }
 
-body { margin: 0; }
+.boulder-roll {
+  offset-path: path("M 10 120 C 80 120, 150 40, 230 30");
+  offset-rotate: 0deg;
+  animation: boulder-roll 5.5s cubic-bezier(0.55, 0, 0.35, 1) infinite;
+}
 
+.logo-boulder {
+  transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.logo:hover .logo-boulder {
+  transform: translate(3px, -3px) rotate(200deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Google sign-in button (light theme, per Google branding guidelines) ---------- */
 @layer components {
   .gsi-material-button {
-    -moz-user-select: none;
-    -webkit-user-select: none;
-    -ms-user-select: none;
     -webkit-appearance: none;
-    background-color: #131314;
+    background-color: #ffffff;
     background-image: none;
     border: 1px solid #747775;
-    -webkit-border-radius: 20px;
-    border-radius: 20px;
-    -webkit-box-sizing: border-box;
+    border-radius: 9999px;
     box-sizing: border-box;
-    color: #e3e3e3;
+    color: #1f1f1f;
     cursor: pointer;
     font-family: 'Roboto', arial, sans-serif;
-    font-size: 14px;
-    height: 40px;
+    font-size: 15px;
+    height: 48px;
     letter-spacing: 0.25px;
     outline: none;
     overflow: hidden;
-    padding: 0 12px;
+    padding: 0 20px;
     position: relative;
     text-align: center;
-    -webkit-transition: background-color .218s, border-color .218s, box-shadow .218s;
-    transition: background-color .218s, border-color .218s, box-shadow .218s;
+    transition: background-color .218s, border-color .218s, box-shadow .218s, transform .2s;
     vertical-align: middle;
     white-space: nowrap;
-    width: auto;
     max-width: 400px;
     min-width: min-content;
-    border-color: #8e918f;
-}
+  }
 
   .gsi-material-button .gsi-material-button-icon {
     height: 20px;
-    margin-right: 10px;
+    margin-right: 12px;
     min-width: 20px;
     width: 20px;
   }
 
   .gsi-material-button .gsi-material-button-content-wrapper {
-    -webkit-align-items: center;
     align-items: center;
     display: flex;
-    -webkit-flex-direction: row;
     flex-direction: row;
-    -webkit-flex-wrap: nowrap;
     flex-wrap: nowrap;
     height: 100%;
-    justify-content: space-between;
+    justify-content: center;
     position: relative;
     width: 100%;
   }
 
   .gsi-material-button .gsi-material-button-contents {
-    -webkit-flex-grow: 1;
-    flex-grow: 1;
     font-family: 'Roboto', arial, sans-serif;
     font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
-    vertical-align: top;
   }
 
   .gsi-material-button .gsi-material-button-state {
-    -webkit-transition: opacity .218s;
     transition: opacity .218s;
-    bottom: 0;
-    left: 0;
+    inset: 0;
     opacity: 0;
     position: absolute;
-    right: 0;
-    top: 0;
   }
 
   .gsi-material-button:disabled {
     cursor: default;
-    background-color: #13131461;
-    border-color: #8e918f1f;
+    background-color: #ffffff61;
+    border-color: #1f1f1f1f;
   }
 
-  .gsi-material-button:disabled .gsi-material-button-state {
-    background-color: #e3e3e31f;
-  }
-
-  .gsi-material-button:disabled .gsi-material-button-contents {
-    opacity: 38%;
-  }
-
+  .gsi-material-button:disabled .gsi-material-button-contents,
   .gsi-material-button:disabled .gsi-material-button-icon {
     opacity: 38%;
   }
 
-  .gsi-material-button:not(:disabled):active .gsi-material-button-state, 
+  .gsi-material-button:not(:disabled):active .gsi-material-button-state,
   .gsi-material-button:not(:disabled):focus .gsi-material-button-state {
-    background-color: white;
+    background-color: #303030;
     opacity: 12%;
   }
 
   .gsi-material-button:not(:disabled):hover {
-    -webkit-box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
     box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+    transform: translateY(-1px);
   }
 
   .gsi-material-button:not(:disabled):hover .gsi-material-button-state {
-    background-color: white;
+    background-color: #303030;
     opacity: 8%;
   }
-
 }
 
-/* Today's date shading */
-.fc-day-today {
-  background-color: #4A7C59 !important;
+/* ---------- FullCalendar theme ---------- */
+.fc {
+  --fc-border-color: var(--color-line);
+  --fc-page-bg-color: var(--color-card);
+  --fc-neutral-bg-color: var(--color-paper);
+  --fc-today-bg-color: color-mix(in srgb, var(--color-sun) 14%, transparent);
+  --fc-now-indicator-color: var(--color-berry);
+  --fc-button-text-color: var(--color-ink);
+  --fc-button-bg-color: var(--color-card);
+  --fc-button-border-color: var(--color-line);
+  --fc-button-hover-bg-color: var(--color-paper);
+  --fc-button-hover-border-color: var(--color-line);
+  --fc-button-active-bg-color: var(--color-sage-soft);
+  --fc-button-active-border-color: var(--color-sage-soft);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--color-ink);
+}
+
+.fc .fc-toolbar.fc-header-toolbar {
+  margin-bottom: 0.75rem;
+}
+
+.fc .fc-toolbar-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.fc .fc-button {
+  border-radius: 9999px !important;
+  padding: 0.3rem 0.55rem;
+  box-shadow: none !important;
+  transition: background-color .15s, transform .15s;
+}
+
+.fc .fc-button:hover {
+  transform: translateY(-1px);
+}
+
+.fc .fc-button-group > .fc-button {
+  margin-left: 0.35rem !important;
+}
+
+.fc .fc-scrollgrid {
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.fc .fc-col-header-cell-cushion {
+  color: var(--color-muted);
+  font-weight: 500;
+  padding: 0.5rem 0.25rem;
+}
+
+.fc .fc-timegrid-slot-label-cushion,
+.fc .fc-timegrid-axis-cushion {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.fc .fc-bg-event {
+  opacity: 1;
+  border-radius: 6px;
 }
 
 .fc-scroller::-webkit-scrollbar {

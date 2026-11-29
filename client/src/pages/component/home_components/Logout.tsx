@@ -1,6 +1,7 @@
 import useAuth from "../../../context/useAuth";
 import { useState } from 'react'
 import { api } from "../../../interceptor/interceptor";
+import { LogOut } from "lucide-react";
 
 function Logout () {
     const {setStatus } = useAuth();
@@ -13,8 +14,13 @@ function Logout () {
     }
     
     return (
-        <button className={["text-lg mr-18 text-[#FFF8F0] font-bold mt-3 pr-3 pl-3 pb-2 pt-2 bg-[#4A7C59] rounded-[4vw] shadow-[0_4px_40px_0_rgba(0,0,0,0.3)]", loggingOut ? "animate-pulse bg-[#4A7C59]/70" : "hover:scale-110 hover:cursor-pointer hover:ring-2 hover:ring-[#4A7C59]/40 hover:ring-offset-2 hover:ring-offset-black/40 transition duration-200"].join(" ")} disabled={loggingOut} onClick={() => {logOut(true); handleClick()}}> 
-            {loggingOut ? "Logging Out..." : "Logout"} 
+        <button
+            className={["group flex items-center gap-2 h-10 px-4 rounded-full text-sm font-medium border border-line bg-card transition duration-200", loggingOut ? "opacity-60" : "hover:border-ink/20 hover:shadow-sm cursor-pointer"].join(" ")}
+            disabled={loggingOut}
+            onClick={() => {logOut(true); handleClick()}}
+        >
+            <LogOut size={16} className="text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
+            {loggingOut ? "See you…" : "Log out"}
         </button>
     )
 }

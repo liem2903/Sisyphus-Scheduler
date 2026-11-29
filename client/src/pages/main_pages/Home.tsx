@@ -1,5 +1,5 @@
 import Event from "../component/home_components/Event";
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DateTime } from 'luxon';
 import { api } from "../../interceptor/interceptor";
 import Events from "./Events";
@@ -167,9 +167,28 @@ function Home () {
         setViewingDate(viewing_date);
     }
 
+    const timelineRef = useRef<HTMLDivElement | null>(null);
+    const viewingDay = viewingDate ? DateTime.fromFormat(viewingDate, "MM-dd-yyyy") : null;
+    const isToday = timeMin != "" && timeMin == today;
+    const currentHour = DateTime.now().startOf("hour").toFormat("h:mma");
+    const total = events.length + allDayEvents.length;
+    const summary = total == 0 ? "Nothing planned. Enjoy the downhill." : `${total} ${total == 1 ? "thing" : "things"} planned`;
+
+    // Bring the useful part of the day into view instead of starting at 1am.
+    useEffect(() => {
+        if (loading) return;
+        const container = timelineRef.current;
+        if (!container) return;
+        const starts = events.map((event) => DateTime.fromFormat(event.timeStart, "h:mma")).filter((d) => d.isValid).sort((x, y) => x.toMillis() - y.toMillis());
+        const target = starts.length > 0 ? starts[0].startOf("hour").toFormat("h:mma") : (isToday ? currentHour : "8:00AM");
+        const row = container.querySelector<HTMLElement>(`[data-hour="${target}"]`);
+        if (row) container.scrollTo({ top: Math.max(row.offsetTop - 8, 0), behavior: "smooth" });
+    // Only re-run when a day finishes loading, not on every event edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loading, viewingDate]);
+
     return (
     <>  
-        {/* All your Portals stay the same */}
         <Portal open={calendarView}> 
             <Calendar calendarView={calendarView} openCalendar={openCalendar} busyDates={busyDates} calendarId={calendarId} startWeek={startWeek} endWeek={endWeek}/>
         </Portal>
@@ -191,55 +210,73 @@ function Home () {
         <Portal open={openGroupDelete}> 
             <DeleteGroup deleteGroupId={deleteGroupId} setGroupDelete={setGroupDelete} groups={groups} setGroups={setGroups} deletedGroupName={deletedGroupName}/>
         </Portal>
-         
-        {/* Mobile: stack vertically. Desktop (lg): side-by-side */}
-        <div className="flex flex-col lg:flex-row bg-linear-to-b to-[#8B5E3C] from-[#ebdfc4] min-h-screen [filter:url(#noise)]/90">
-            <div className="flex flex-col w-full lg:w-fit lg:overflow-y-auto lg:h-full"> 
-                <Events setAllDayEvents={setAllDayEvents} setEvents={setEvents}/>
-                {loading == true ? <DailyCalendarSkeleton /> : 
-                    <div className="flex flex-col w-full pt-4"> 
-                        <div className="content-start grid grid-cols-1 w-[92vw] lg:w-[76vw] h-[70vh] lg:h-[72vh] bg-[#3B1F0E] border border-[#4A7C59] mx-auto lg:ml-[3vw] rounded-2xl lg:rounded-[1vw] overflow-hidden shadow-[inset_0_4px_40px_0_rgba(0,0,0,0.3)]">
-                            <div className="grid grid-cols-3 items-center text-white font-bold bg-[#4A7C59] h-10 lg:h-[4vh] px-3 lg:px-[1vw]">
-                                <div className="justify-self-start flex items-center gap-2 lg:gap-[0.6vw]">
+
+        <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+            <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 px-4 lg:px-8 pb-6 lg:h-full">
+                <main className="flex-1 min-w-0 flex flex-col gap-4 lg:min-h-0">
+                    <Events setAllDayEvents={setAllDayEvents} setEvents={setEvents}/>
+
+                    <section className="flex flex-col h-[72dvh] lg:h-auto lg:flex-1 lg:min-h-0 bg-card border border-line rounded-3xl shadow-[0_1px_2px_rgba(42,37,32,0.04)] overflow-hidden">
+                        <div className="flex items-center justify-between gap-3 px-5 lg:px-6 pt-5 pb-4">
+                            <div key={viewingDate} className="min-w-0 animate-rise">
+                                <div className="flex items-center gap-2">
+                                    <h2 className="font-display text-2xl lg:text-3xl font-bold tracking-tight truncate">{viewingDay?.toFormat("cccc") ?? ""}</h2>
+                                    {isToday && <span className="shrink-0 rounded-full bg-sun-soft text-[#9A7414] text-xs font-semibold px-2.5 py-1">Today</span>}
+                                </div>
+                                <p className="text-sm text-muted mt-0.5">
+                                    {viewingDay?.toFormat("d LLLL yyyy") ?? ""}
+                                    {!loading && <> · {summary}</>}
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                                {!isToday && (
                                     <button
                                         onClick={handleToday}
-                                        className="px-3 lg:px-[0.8vw] py-1 lg:py-[0.35vh] rounded-full bg-[#5B8A63] text-white text-xs lg:text-[0.8rem] font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.18)] hover:brightness-110 transition cursor-pointer"
+                                        className="h-9 px-4 rounded-full border border-line text-sm font-medium transition hover:bg-paper active:scale-95 cursor-pointer animate-pop"
                                     >
                                         Today
                                     </button>
-                                    <ChevronLeft size={20} onClick={() => handleDecreaseDate()} className="cursor-pointer" />
-                                </div>
-                                <div className="justify-self-center text-sm lg:text-base">
-                                    {viewingDate}
-                                </div>
-                                <div className="justify-self-end cursor-pointer">
-                                    <ChevronRight size={20} onClick={() => handleIncreaseDate()}/>
-                                </div>
-                            </div>
-
-                            <div className="top-0 flex pl-4 lg:pl-[2vw] text-[#FFF8F0] border-b-2 border-b-[#4A7C59] pt-3 lg:pt-[2vh] pb-2 lg:pb-[1vh]">
-                                <div className="border-r-2 border-r-[#4A7C59] pr-3 lg:pr-[1vw] font-bold text-sm lg:text-base">All-Day</div>
-                                <div className="flex-1 flex-col max-h-24 lg:max-h-[10vh] overflow-y-scroll no-scrollbar">
-                                    {allDayEvents.map((event) => <AllDayEvent eventName={event.eventName} eventId={event.id} deletePopup={deletePopup} setDeletedEvent={setDeletedEvent} setAllDay={setAllDay}/>)}
-                                </div>
-                            </div>
-                            <div className="overflow-y-scroll no-scrollbar"> 
-                                {hours.map((e, index) => (
-                                    <div key={e} className="text-[#FFF8F0]/50 border-b border-b-[#4A7C59] border-l-4 border-l-[#4A7C59]">
-                                        <div className={["pt-4 lg:pt-[3vh] pb-2 lg:pb-[1vh] pl-4 lg:pl-[2vw] hover:bg-amber-50/20 flex overflow-x-scroll no-scrollbar", index % 2 == 0 ? "bg-[rgba(255,255,255,0.02)]" : ""].join(" ")}>
-                                            <div className="mr-4 lg:mr-[2vw] text-xs lg:text-base whitespace-nowrap">{e}</div>
-                                            <div className="flex flex-1 flex-col gap-2 lg:gap-[1vh]">
-                                                {events.filter(d => filterTime(d, e)).map((event) => <Event action={event.eventName} duration={event.duration} timeStart={event.timeStart} deletePopup={deletePopup} id={event.id} setDeletedEvent={setDeletedEvent} setAllDay={setAllDay}/>)}
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
+                                )}
+                                <button aria-label="Previous day" onClick={() => handleDecreaseDate()} className="size-9 rounded-full flex items-center justify-center hover:bg-paper active:-translate-x-0.5 transition cursor-pointer">
+                                    <ChevronLeft size={20} />
+                                </button>
+                                <button aria-label="Next day" onClick={() => handleIncreaseDate()} className="size-9 rounded-full flex items-center justify-center hover:bg-paper active:translate-x-0.5 transition cursor-pointer">
+                                    <ChevronRight size={20} />
+                                </button>
                             </div>
                         </div>
-                    </div>
-                }
+
+                        {loading == true ? <DailyCalendarSkeleton /> : <>
+                            <div className="flex items-start gap-3 mx-5 lg:mx-6 mb-3 rounded-2xl bg-paper px-3 py-2.5">
+                                <div className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted pt-1.5 w-14">All day</div>
+                                <div className="flex-1 flex flex-wrap gap-1.5 max-h-20 overflow-y-auto no-scrollbar">
+                                    {allDayEvents.length == 0 && <span className="text-sm text-muted/80 py-1">Nothing all-day</span>}
+                                    {allDayEvents.map((event) => <AllDayEvent key={event.id} eventName={event.eventName} eventId={event.id} deletePopup={deletePopup} setDeletedEvent={setDeletedEvent} setAllDay={setAllDay}/>)}
+                                </div>
+                            </div>
+                            <div ref={timelineRef} className="relative flex-1 min-h-0 overflow-y-auto thin-scrollbar px-3 lg:px-4 pb-4">
+                                {hours.map((e) => {
+                                    const isNow = isToday && e == currentHour;
+                                    const slotEvents = events.filter(d => filterTime(d, e));
+                                    return (
+                                        <div key={e} data-hour={e} className="flex gap-3 min-h-16 border-t border-line/70 first:border-t-0">
+                                            <div className={["w-14 lg:w-16 shrink-0 pt-2 text-right text-xs tabular-nums", isNow ? "text-sage font-semibold" : "text-muted"].join(" ")}>
+                                                {isNow && <span className="inline-block size-1.5 rounded-full bg-sage mr-1.5 mb-px animate-pulse" />}
+                                                {e.replace(":00", " ").toLowerCase()}
+                                            </div>
+                                            <div className={["flex-1 min-w-0 flex flex-col gap-1.5 py-1.5 rounded-xl", isNow ? "bg-sage-soft/40" : ""].join(" ")}>
+                                                {slotEvents.map((event) => <Event key={event.id} action={event.eventName} duration={event.duration} timeStart={event.timeStart} deletePopup={deletePopup} id={event.id} setDeletedEvent={setDeletedEvent} setAllDay={setAllDay}/>)}
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </>}
+                    </section>
+                </main>
+
+                <FriendChecker setDeletedGroupName={setDeletedGroupName} setDeletedFriendName={setDeletedFriendName} setGroups={setGroups} groups={groups} setGroupDelete={setGroupDelete} setDeletedGroup={setDeletedGroup} setFriendList={setFriendList} friendlist={friendlist} setUnfriendId={setUnfriendId} openUnfriend={openUnfriend} openCalendar={openCalendar} openGroupCalendar={openGroupCalendar} setBusyDates={setBusyDates} startWeek={startWeek} endWeek={endWeek} setCalendarId={setCalendarId} setGroupCalendarId={setGroupCalendarIds} openAddGroup={openAddGroup} openAddFriends={openAddFriends}/>
             </div>
-            <FriendChecker setDeletedGroupName={setDeletedGroupName} setDeletedFriendName={setDeletedFriendName} setGroups={setGroups} groups={groups} setGroupDelete={setGroupDelete} setDeletedGroup={setDeletedGroup} setFriendList={setFriendList} friendlist={friendlist} setUnfriendId={setUnfriendId} openUnfriend={openUnfriend} openCalendar={openCalendar} openGroupCalendar={openGroupCalendar} setBusyDates={setBusyDates} startWeek={startWeek} endWeek={endWeek} setCalendarId={setCalendarId} setGroupCalendarId={setGroupCalendarIds} openAddGroup={openAddGroup} openAddFriends={openAddFriends}/> 
         </div>
     </>
      )

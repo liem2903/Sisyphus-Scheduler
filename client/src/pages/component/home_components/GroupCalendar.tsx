@@ -6,6 +6,7 @@ import { DateTime } from 'luxon';
 
 import type { busyDates } from '../../../types/types'
 import { api } from '../../../interceptor/interceptor';
+import Modal from '../global_components/Modal';
 
 type Prop = {
     groupCalendarView: boolean
@@ -32,6 +33,12 @@ export function GroupCalendar({groupCalendarView, openGroupCalendar, busyDates, 
 
     const calendarRef = useRef<FullCalendar | null>(null);
 
+    // The modal scales in, so re-measure once it has settled.
+    useEffect(() => {
+        const timer = setTimeout(() => calendarRef.current?.getApi().updateSize(), 360);
+        return () => clearTimeout(timer);
+    }, []);
+
     const handleGroupBack = async () => {
         const new_start = DateTime.fromISO(begin).minus({days: 7}).toISO() ?? ""; 
         const new_end = DateTime.fromISO(end).minus({days: 7}).toISO() ?? "";
@@ -46,7 +53,7 @@ export function GroupCalendar({groupCalendarView, openGroupCalendar, busyDates, 
                     start: c.start, 
                     end: c.end,
                     display: "background",
-                    backgroundColor: "rgba(255, 0, 0, 0.4)",
+                    backgroundColor: "rgba(212, 82, 106, 0.22)",
                     overlap: false,
                 }
             ))
@@ -71,7 +78,7 @@ export function GroupCalendar({groupCalendarView, openGroupCalendar, busyDates, 
                     start: c.start, 
                     end: c.end,
                     display: "background",
-                    backgroundColor: "rgba(255, 0, 0, 0.4)",
+                    backgroundColor: "rgba(212, 82, 106, 0.22)",
                     overlap: false,
                 }
             ))
@@ -82,12 +89,17 @@ export function GroupCalendar({groupCalendarView, openGroupCalendar, busyDates, 
     }
 
     return <>
-        {groupCalendarView && <div className="flex justify-center items-center inset-0 absolute">
-            <div className="z-1007 bg-black/50 absolute inset-0" onClick={() => openGroupCalendar(false)}> </div>
-            <div className="w-[55vw] h-[40vw] z-1008 bg-[#3B1F0E] text-[#F5ECD7] absolute">
-                <FullCalendar headerToolbar={{left: "", center: "", right: "myPrev,myNext"}} firstDay={1} customButtons={{myPrev: {icon: 'chevron-left', click: () => handleGroupBack()}, myNext: {icon: 'chevron-right', click: () => handleGroupNext()}}} ref={calendarRef} height="100%" plugins={[ dayGridPlugin, timeGridPlugin ]} initialView="timeGridWeek" events={dates}/>
-            </div>
-        </div>}
+        {groupCalendarView && (
+            <Modal onClose={() => openGroupCalendar(false)} width="max-w-5xl" title="The group’s week" subtitle="Shaded blocks are busy. Everything else is fair game.">
+                <div className="h-[min(62dvh,560px)]">
+                    <FullCalendar headerToolbar={{left: "title", center: "", right: "myPrev,myNext"}} titleFormat={{month: "short", day: "numeric"}} firstDay={1} nowIndicator allDaySlot={false} scrollTime="08:00:00" customButtons={{myPrev: {icon: 'chevron-left', click: () => handleGroupBack()}, myNext: {icon: 'chevron-right', click: () => handleGroupNext()}}} ref={calendarRef} height="100%" plugins={[ dayGridPlugin, timeGridPlugin ]} initialView="timeGridWeek" events={dates}/>
+                </div>
+                <div className="mt-4 flex items-center gap-4 text-xs text-muted">
+                    <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-berry/25" /> Busy</span>
+                    <span className="flex items-center gap-1.5"><span className="size-3 rounded border border-line" /> Free</span>
+                </div>
+            </Modal>
+        )}
     </>
 }
 

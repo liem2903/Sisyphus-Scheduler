@@ -6,10 +6,18 @@ type Prop = {
     setGroupName: React.Dispatch<React.SetStateAction<string>>,
 }
 
-function GroupTitle({setFocused, focused, setExtend, groupName, setGroupName}: Prop) {
-    return <>
-        <input type="text" onFocus={() => {setFocused(false); setExtend(false)}} value={groupName} onChange={(e) => setGroupName(e.currentTarget.value)} placeholder="Name Group" className={["h-[5vh] w-full focus:outline-0 flex text-center z-1000 text-black rounded-[1vw] focus:outline-none text-[clamp(0.8rem,0.8vw,50rem)] ", focused ? "" : "font-bold bg-[#F5ECD7] shadow-[0_4px_25px_0_rgba(0,0,0,0.5)]"].join(" ")}/>
-    </>
+function GroupTitle({setFocused, setExtend, groupName, setGroupName}: Prop) {
+    return (
+        <input
+            type="text"
+            autoFocus
+            onFocus={() => {setFocused(false); setExtend(false)}}
+            value={groupName}
+            onChange={(e) => setGroupName(e.currentTarget.value)}
+            placeholder="e.g. Climbing crew"
+            className="w-full h-11 rounded-2xl border border-line bg-card px-4 placeholder:text-muted/80 focus:outline-none focus:border-sage/50 focus:shadow-[0_0_0_4px_rgba(74,124,89,0.10)] transition"
+        />
+    )
 }
 
 export default GroupTitle;

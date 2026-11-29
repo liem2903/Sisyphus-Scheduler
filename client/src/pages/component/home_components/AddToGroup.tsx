@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../../../interceptor/interceptor';
 import type { groupFriends } from '../../../types/types';
-import { Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 
 type Prop = {
     focused: boolean,
@@ -84,18 +84,46 @@ function AddToGroup({setFocused, focused, setExtend, extend, addFriend, friend}:
 
     }, [friendName]);
 
-    return <>
-        <div>
-            <div className={["w-[clamp(13rem,25vw,100rem)] h-[5vh] flex flex-col rounded-[1vw]", extend ? "h-[25vh] overflow-y-scroll no-scrollbar" : "overflow-y-hidden", focused ? "bg-[#F5ECD7] shadow-[0_4px_25px_0_rgba(0,0,0,0.5)]": ""].join(" ")}>
-            <input ref={input} type="text" onClick={() => setErrorMessage("")} onFocus={() => {setFocused(true); setErrorMessage("")}} onKeyDown={(e) => {setErrorMessage(""); handleKeyDown(e, e.currentTarget.value)}} value={friendName} placeholder='Add Friend' onChange={(e) => {setfriendName(e.currentTarget.value); handleType(e.currentTarget.value)}} className={["focus:outline-none rounded-full h-[5vh] w-full flex-none text-center text-black text-[clamp(0.8rem,0.8vw,50rem)]", focused ? "font-bold" : ""].join(" ")}/>
-                {friendSuggestions.length > 0 && friendSuggestions.map((suggestions, index) => <div className={["text-black pl-[1vw] w-full h-[3vh] rounded-r-full hover:cursor-pointer hover:bg-gray-400/30 flex items-center gap-[0.5vw]", index == 0 ? "bg-gray-400/30" : ""].join(" ")} onClick={() => {selectingFromInput.current = true; setfriendName(suggestions.friend_name); setExtend(false); setChosenFriend(suggestions); input.current?.focus()}}> <Search size="15"/> <div className='pb-[0.25vh]'> {suggestions.friend_name} </div> </div>)}
-                {friendSuggestions.length == 0 && extend && <div className="text-black pl-[1vw] w-full h-[3vh] rounded-r-full hover:cursor-pointer hover:bg-gray-400/30 flex items-center gap-[0.5vw] bg-gray-400/30" onClick={() => {setExtend(false); input.current?.focus()}}> <Search size="15"/> {friendName} </div>}
+    return (
+        <div className="relative">
+            <div className={["flex items-center gap-2 h-11 rounded-2xl border bg-card px-3.5 transition", focused ? "border-sage/50 shadow-[0_0_0_4px_rgba(74,124,89,0.10)]" : "border-line"].join(" ")}>
+                <Search size={16} className="text-muted shrink-0" />
+                <input
+                    ref={input}
+                    type="text"
+                    onClick={() => setErrorMessage("")}
+                    onFocus={() => {setFocused(true); setErrorMessage("")}}
+                    onBlur={() => setFocused(false)}
+                    onKeyDown={(e) => {setErrorMessage(""); handleKeyDown(e, e.currentTarget.value)}}
+                    value={friendName}
+                    placeholder="Search your friends"
+                    onChange={(e) => {setfriendName(e.currentTarget.value); handleType(e.currentTarget.value)}}
+                    className="flex-1 min-w-0 bg-transparent placeholder:text-muted/80 focus:outline-none"
+                />
             </div>
-            
-            {errorMessage != "" && <div className="text-red-500 text-center"> {errorMessage} </div>}
-        </div>
 
-     </>
+            {extend && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 z-10 bg-card border border-line rounded-2xl shadow-[0_16px_40px_-12px_rgba(42,37,32,0.3)] p-1.5 max-h-52 overflow-y-auto thin-scrollbar origin-top animate-pop">
+                    {friendSuggestions.length > 0 && friendSuggestions.map((suggestions, index) =>
+                        <button
+                            key={suggestions.friend_id}
+                            className={["w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-paper transition cursor-pointer", index == 0 ? "bg-paper" : ""].join(" ")}
+                            onClick={() => {selectingFromInput.current = true; setfriendName(suggestions.friend_name); setExtend(false); setChosenFriend(suggestions); input.current?.focus()}}
+                        >
+                            <Plus size={15} className="text-sage" /> {suggestions.friend_name}
+                        </button>
+                    )}
+                    {friendSuggestions.length == 0 && (
+                        <button className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-muted hover:bg-paper transition cursor-pointer" onClick={() => {setExtend(false); input.current?.focus()}}>
+                            <Search size={15} /> Press Enter to add “{friendName}”
+                        </button>
+                    )}
+                </div>
+            )}
+
+            {errorMessage != "" && <div className="text-sm text-berry mt-1.5">{errorMessage}</div>}
+        </div>
+    )
 }   
 
 export default AddToGroup;

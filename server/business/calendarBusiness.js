@@ -18,7 +18,7 @@ export async function getCalenderBusiness(access_token, time_min, time_max) {
 export async function createEventBusiness(access_token, prompt, time_zone) {
     try {
         const response = await client.messages.create({
-            model: 'claude-sonnet-4-20250514',
+            model: 'claude-sonnet-5-5',
             max_tokens: 500,
             messages: [
                 {
@@ -28,7 +28,7 @@ export async function createEventBusiness(access_token, prompt, time_zone) {
             ]            
         })
 
-        const text = response.content[0].text;
+        const text = response.content.find((block) => block.type === 'text')?.text;
 
         const event = JSON.parse(text);
         let body = parseClaudeResponse(event, time_zone); 
@@ -42,7 +42,7 @@ export function parseClaudeResponse (event, time_zone) {
     let body = {}
 
     if (event.err != null) {
-        throw new Error(event.error);
+        throw new Error(event.err);
     }
 
     if (event.start_time) {

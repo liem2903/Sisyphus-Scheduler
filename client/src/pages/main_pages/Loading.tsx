@@ -29,8 +29,8 @@ function Loading() {
        }, [])
 
     return(
-        <div className='flex justify-center items-center w-screen h-screen bg-linear-to-b to-[#8B5E3C] from-[#ebdfc4]'>
-            <Spinner/>
+        <div className='flex justify-center items-center min-h-dvh bg-paper'>
+            <Spinner label="Signing you in…"/>
         </div>
     )
 }

@@ -51,7 +51,7 @@ describe("Integration tests", () => {
             '  "err": null\n' +
             '}'
             
-            anthropicCreateMock.mockResolvedValue({content: [{text: mockReturn}]});
+            anthropicCreateMock.mockResolvedValue({content: [{type: 'text', text: mockReturn}]});
             let ans = await createEvent(req, res);
             
             expect(anthropicCreateMock).toHaveBeenCalledTimes(1);

@@ -123,47 +123,57 @@ export async function checkUniqueName(user_id, name) {
 }
 
 export async function getLastSeen(name, access_token, time_max) {
-    try {        
+    try {
+        // singleEvents expands recurring events and is required for orderBy=startTime.
+        // Results come back oldest-first, so the most recent match is on the last page.
         const url = new URL("https://www.googleapis.com/calendar/v3/calendars/primary/events");
         url.searchParams.set("q", name.toLowerCase());
         url.searchParams.set("timeMax", time_max);
-         
-        let data = await axios.get(url.toString(), {
-            headers: {
-                Authorization: `Bearer ${access_token}`
-            },
-        });
+        url.searchParams.set("singleEvents", "true");
+        url.searchParams.set("orderBy", "startTime");
+        url.searchParams.set("maxResults", "2500");
 
-        const event = data.data.items[data.data.items.length - 1];
+        let event;
+        let pageToken;
+
+        do {
+            if (pageToken) url.searchParams.set("pageToken", pageToken);
+
+            const data = await axios.get(url.toString(), {
+                headers: {
+                    Authorization: `Bearer ${access_token}`
+                },
+            });
+
+            const items = data.data.items ?? [];
+            if (items.length > 0) event = items[items.length - 1];
+            pageToken = data.data.nextPageToken;
+        } while (pageToken);
+
         const startStr = event?.start?.dateTime ?? event?.start?.date;
 
-        console.log(startStr);
-        
         if (!startStr) {
             return {
                 status: false
-            } 
+            }
         }
-        
+
         return {status: true, start: startStr};
     } catch (err) {
         console.log(err.response?.status);
         console.log(err.response?.data);
+        return { status: false };
     }
 }
 
 export async function isFriends(user_id, friend_id) {
-    try {
-        let id = await pool.query('SELECT * FROM public.friendships WHERE user_id = $1 AND friend_id = $2', [user_id, friend_id]);
+    const id = await pool.query('SELECT * FROM public.friendships WHERE user_id = $1 AND friend_id = $2', [user_id, friend_id]);
 
-        if (id.rowCount == 0) {
-            throw new Error("They are not friends");
-        }
-
-        return id.rows;
-    } catch (err) {
-        console.log(err.message);
+    if (id.rowCount == 0) {
+        throw new Error("They are not friends");
     }
+
+    return id.rows;
 }
 
 export async function getBusyPeriods(access_token, time_zone, start_date, end_date) {
@@ -225,11 +235,7 @@ export async function checkGroupId(groupId) {
 }
 
 export async function createFriendGroupData(groupName, name, friendId, myId, groupId) {
-    try {
-        await pool.query(`INSERT INTO public.group (group_name, friend_name, friend_id, group_owner, group_id) VALUES ($1, $2, $3, $4, $5)`, [groupName, name, friendId, myId, groupId])
-    } catch (err) {
-        console.log(err.message);
-    }
+    return pool.query(`INSERT INTO public.group (group_name, friend_name, friend_id, group_owner, group_id) VALUES ($1, $2, $3, $4, $5)`, [groupName, name, friendId, myId, groupId]);
 }
 
  export async function unfriendRepository(id, friend_id) {

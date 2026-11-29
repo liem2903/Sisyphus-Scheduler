@@ -1,36 +1,20 @@
-import AddFriendButtonSkeleton from "./AddFriendButtonSkeleton";
 import FriendBlockSkeleton from "./FriendBlockSkeleton";
-import GroupButtonSkeleton from "./GroupButtonSkeleton";
-import RequestsButtonSkeleton from "./RequestsButtonSkeleton";
 
 export default function FriendCheckerSkeleton() {
-    return <>
-        <div className="flex justify-center flex-1 ml-[2vw] mr-[2vw] pt-[5vh] text-[#572e15] animate-pulse">
-            <div className="border border-[#4A7C59] bg-[#3B1F0E] overflow-clip h-[80vh] flex flex-col w-[clamp(0.5em,15vw,100rem)] rounded-[1vw]">                   
-                <div>
-                    <div className="flex-col gap-[1vw] flex overflow-y-scroll no-scrollbar h-[73vh] pt-[1vh]">
-                        <div className="flex sticky top-0 z-1006 bg-[#3B1F0E]"> 
-                            <div className="flex justify-end font-bold underline w-3/5 text-[clamp(0.5rem,1vw,5rem)] text-[#FFF8F0]">
-                                Friends 
-                            </div>    
-                            <div className="flex flex-1 justify-end pr-[1vw]">
-                                <RequestsButtonSkeleton/> 
-                            </div> 
-                        </div>
-                        <div className="flex justify-center items-center flex-col gap-[1vw]">
-                            <FriendBlockSkeleton/>
-                            <FriendBlockSkeleton/>
-                            <FriendBlockSkeleton/>
-                            <FriendBlockSkeleton/>
-                        </div>
-                    </div>
-                    
-                    <div className="flex justify-end pr-[0.5vw] items-center h-[5vh] gap-x-[0.5vw]">
-                        <GroupButtonSkeleton/> 
-                        <AddFriendButtonSkeleton/>
-                    </div>
-                </div>                    
+    return (
+        <aside className="w-full lg:w-80 xl:w-88 shrink-0 flex flex-col bg-card border border-line rounded-3xl lg:h-full overflow-hidden">
+            <div className="flex items-center justify-between px-5 pt-5 pb-3">
+                <h2 className="font-display text-xl font-bold tracking-tight">Friends</h2>
+                <div className="size-10 rounded-full bg-paper animate-pulse" />
             </div>
-        </div>
-    </>
+            <div className="flex-1 px-4 pb-4 flex flex-col gap-2">
+                {[0, 1, 2, 3].map((i) => <FriendBlockSkeleton key={i} delay={i * 120} />)}
+            </div>
+            <div className="flex items-center gap-2 border-t border-line px-4 py-3">
+                <div className="flex-1 h-10 rounded-full bg-sage-soft animate-pulse" />
+                <div className="w-20 h-10 rounded-full bg-paper animate-pulse" />
+                <div className="size-10 rounded-full bg-paper animate-pulse" />
+            </div>
+        </aside>
+    )
 }

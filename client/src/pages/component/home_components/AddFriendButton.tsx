@@ -4,16 +4,16 @@ type Prop = {
     openAddFriends: React.Dispatch<React.SetStateAction<boolean>>
 }
 
-function AddFriendButton({openAddFriends}: Prop) { 
-    const handleClick = () => {
-        openAddFriends(true);
-    }
-
-    return <>
-        <div className="rounded-full text-[#4A7C59] w-2/9 mt-[1vh] flex justify-center items-center hover:ring-2 hover:ring-[#4A7C59]/40 hover:ring-offset-2 hover:ring-offset-black/40 transition duration-200 hover:cursor-pointer shadow-2xl" onClick={() => handleClick()}>
-            <UserPlus/>
-        </div>                                                             
-    </>
+function AddFriendButton({openAddFriends}: Prop) {
+    return (
+        <button
+            data-shot="add-friend"
+            onClick={() => openAddFriends(true)}
+            className="group flex-1 h-10 rounded-full bg-sage text-white text-sm font-medium flex items-center justify-center gap-2 hover:bg-sage-dark active:scale-95 transition cursor-pointer"
+        >
+            <UserPlus size={16} className="transition group-hover:-rotate-12 group-hover:scale-110" /> Add friend
+        </button>
+    )
 }
 
 export default AddFriendButton;
