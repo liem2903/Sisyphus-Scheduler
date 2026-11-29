@@ -18,5 +18,11 @@ app.use('/api/calendar', calendar);
 app.use('/api/friend', friend);
 app.use('/api/user', user);
 app.use('/api/group', group);
-app.listen(port, () => console.log(`Server started on port ${port}`))
+app.listen(port, (err) => {
+    if (err) {
+        console.error(`Server failed to start on port ${port}: ${err.message}`);
+        process.exit(1);
+    }
+    console.log(`Server started on port ${port}`);
+});
 export default app;

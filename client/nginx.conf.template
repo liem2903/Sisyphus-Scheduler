@@ -1,0 +1,36 @@
+# Rendered at container start by the nginx image (envsubst over /etc/nginx/templates/*.template).
+# Only variables that exist in the environment are substituted, so nginx's own $host, $uri etc. are left alone.
+#   PORT          port to listen on (Railway injects it; defaults to 80 in the Dockerfile)
+#   API_UPSTREAM  where /api/ goes: http://server:4000 under compose,
+#                 http://<backend-service>.railway.internal:<port> on Railway
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    root /usr/share/nginx/html;
+
+    # Resolve the upstream per request (not once at startup) using the container's own DNS server,
+    # so nginx doesn't crash if the backend's name isn't resolvable yet and follows it if its IP changes.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=on;
+
+    location /api/ {
+        set $api_upstream ${API_UPSTREAM};
+        # Variable with no URI part: the original /api/... request URI is forwarded unchanged.
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Google tokens and cookies make for large headers.
+        proxy_buffer_size 128k;
+        proxy_buffers 4 256k;
+        proxy_busy_buffers_size 256k;
+    }
+
+    # Serve the file if it exists, otherwise hand the route to React Router
+    # (so refreshing /home or /loading doesn't 404).
+    location / {
+        try_files $uri /index.html;
+    }
+}

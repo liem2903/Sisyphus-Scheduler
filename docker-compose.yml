@@ -1,11 +1,11 @@
 services:
   server:
-    build:
-      context: ./server
+    build: ./server
     env_file:
       - ./server/.env
-    ports:
-      - "4000:4000"
+    environment:
+      PORT: 4000
+    # no ports: only the client container talks to it
 
   client:
     build:
@@ -13,7 +13,9 @@ services:
       args:
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
         VITE_REDIRECT_URI: ${VITE_REDIRECT_URI}
+    environment:
+      API_UPSTREAM: http://server:4000
     ports:
-      - "80:80"
+      - "8080:80"
     depends_on:
       - server
