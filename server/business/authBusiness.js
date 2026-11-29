@@ -56,9 +56,9 @@ export async function storeRefreshToken(refresh_token, user_id, expires_at) {
     }
 }
 
-export async function rotateRefreshToken(refresh_token, user_id, expires_at) {
+export async function rotateRefreshToken(refresh_token, user_id, expires_at, old_refresh_token) {
     try {
-        return await rotateRefreshTokenData(refresh_token, user_id, expires_at);
+        return await rotateRefreshTokenData(refresh_token, user_id, expires_at, old_refresh_token);
     } catch (err) {
         throw new Error(err.message); 
     }

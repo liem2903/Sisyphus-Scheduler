@@ -35,7 +35,8 @@ export async function refreshMiddleware(req, res, next) {
         return res.status(401).json({error: "Invalid refresh token"});
     }
     
-    req.userId = userId;    
+    req.userId = userId;
+    req.refreshToken = token;
     next();
 }
 // Just generate an access token and put it in res.  

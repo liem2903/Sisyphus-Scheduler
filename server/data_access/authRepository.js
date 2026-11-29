@@ -107,14 +107,16 @@ export async function checkRefreshToken(refresh_token) {
     }
 }
 
-export async function rotateRefreshTokenData(refresh_token, user_id, expires_at) {
-    try {
-        await pool.query(
-            `UPDATE public.refresh_tokens SET refresh_token = $1, expires_at = $2 WHERE user_id = $3`, [refresh_token, expires_at, user_id]
-        )
+export async function rotateRefreshTokenData(refresh_token, user_id, expires_at, old_refresh_token) {
+    // Match the presented token, not just the user: a user has one row per signed-in device.
+    const result = await pool.query(
+        `UPDATE public.refresh_tokens SET refresh_token = $1, expires_at = $2 WHERE refresh_token = $3 AND user_id = $4`,
+        [refresh_token, expires_at, old_refresh_token, user_id]
+    );
 
-    } catch (err) {
-        console.log(err.message);
+    // No row means the token was already rotated (or revoked) between the check and here.
+    if (result.rowCount === 0) {
+        throw new Error("Refresh token no longer valid");
     }
 }
 

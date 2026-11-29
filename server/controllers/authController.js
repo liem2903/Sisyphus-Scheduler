@@ -102,10 +102,11 @@ export async function createAccessToken(req, res) {
 
 export async function refresh(req, res) {
     try {
-        let user_id = req.userId;        
+        let user_id = req.userId;
 
         const refresh_token = await createRefreshTokenLogic();
-        await rotateRefreshToken(refresh_token.code, user_id, refresh_token.expiresAt);
+        // Replace only the token this device presented, so other devices stay signed in.
+        await rotateRefreshToken(refresh_token.code, user_id, refresh_token.expiresAt, req.refreshToken);
         
         res.cookie("refresh_token", refresh_token.code, {
             httpOnly: true,
