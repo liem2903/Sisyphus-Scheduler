@@ -1,5 +1,6 @@
 import pool from '../../data.js'
 import { logout, refresh } from '../../controllers/authController.js'
+import { storeRefreshTokenData, checkRefreshToken } from '../../data_access/authRepository.js'
 import { jest, beforeEach, afterEach, expect, describe, test } from '@jest/globals'
 import { json } from 'express';
 
@@ -65,6 +66,19 @@ describe("Refreshing tokens", () => {
         expect(res.status).toHaveBeenCalledWith(200);
         expect(data.rowCount).toEqual(1);
         expect(data.rows[0].refresh_token).not.toEqual(refresh_code);
+    });
+
+    test("Logging in on a second device replaces the first device's token.", async () => {
+        // beforeEach already stored refresh_code: that's the first device's session.
+        const second_device_code = "second-device-refresh-token";
+        await storeRefreshTokenData(second_device_code, user, "2099-01-01 00:00:00+00");
+
+        const data = await pool.query("SELECT refresh_token FROM refresh_tokens WHERE user_id = $1", [user]);
+
+        expect(data.rowCount).toEqual(1);
+        expect(data.rows[0].refresh_token).toEqual(second_device_code);
+        expect(await checkRefreshToken(refresh_code)).toBeNull();
+        expect(await checkRefreshToken(second_device_code)).toEqual(user);
     });
 });
 

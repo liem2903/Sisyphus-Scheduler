@@ -84,14 +84,14 @@ export async function storeRefreshGoogleData(user_id, refresh_token) {
     }
 }
 
+// One session per user (user_id is the primary key): a new login replaces the previous
+// device's token, which signs that device out at its next refresh.
 export async function storeRefreshTokenData(refresh_token, user_id, expires_at) {
-    try {
-        await pool.query(
-            `INSERT INTO public.refresh_tokens (refresh_token, user_id, expires_at) VALUES ($1, $2, $3)`, [refresh_token, user_id, expires_at]
-        )
-    } catch (err) {
-        console.log(err.message);
-    }
+    await pool.query(
+        `INSERT INTO public.refresh_tokens (refresh_token, user_id, expires_at) VALUES ($1, $2, $3)
+         ON CONFLICT (user_id) DO UPDATE SET refresh_token = EXCLUDED.refresh_token, expires_at = EXCLUDED.expires_at`,
+        [refresh_token, user_id, expires_at]
+    );
 }
 
 export async function checkRefreshToken(refresh_token) {
