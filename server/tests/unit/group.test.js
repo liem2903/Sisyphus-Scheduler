@@ -54,13 +54,13 @@ describe('group business functions', () => {
             getGroupNameDataMock.mockResolvedValue(mockGroupName);
             getGroupDataIdMock.mockResolvedValue(mockGroupUsers);
 
-            const result = await getGroupBusiness(group_id);
+            const result = await getGroupBusiness(group_id, 'owner_1');
 
             expect(getGroupNameDataMock).toHaveBeenCalledTimes(1);
-            expect(getGroupNameDataMock).toHaveBeenCalledWith(group_id);
+            expect(getGroupNameDataMock).toHaveBeenCalledWith(group_id, 'owner_1');
 
             expect(getGroupDataIdMock).toHaveBeenCalledTimes(1);
-            expect(getGroupDataIdMock).toHaveBeenCalledWith(group_id);
+            expect(getGroupDataIdMock).toHaveBeenCalledWith(group_id, 'owner_1');
 
             expect(result).toEqual({
                 group_name: mockGroupName[0].group_name,
@@ -88,15 +88,22 @@ describe('group business functions', () => {
             ]);
             getGroupDataIdMock.mockRejectedValue(error);
 
-            await expect(getGroupBusiness(group_id)).rejects.toThrow('DB error');
+            await expect(getGroupBusiness(group_id, 'owner_1')).rejects.toThrow('DB error');
 
             expect(getGroupNameDataMock).toHaveBeenCalledTimes(1);
-            expect(getGroupNameDataMock).toHaveBeenCalledWith(group_id);
+            expect(getGroupNameDataMock).toHaveBeenCalledWith(group_id, 'owner_1');
 
             expect(getGroupDataIdMock).toHaveBeenCalledTimes(1);
-            expect(getGroupDataIdMock).toHaveBeenCalledWith(group_id);
+            expect(getGroupDataIdMock).toHaveBeenCalledWith(group_id, 'owner_1');
 
             expect(consoleLogSpy).toHaveBeenCalledWith(error.message);
+        });
+
+        test('should throw Group not found when the user does not own the group', async () => {
+            getGroupNameDataMock.mockResolvedValue([]);
+
+            await expect(getGroupBusiness('someone_elses_group', 'owner_1')).rejects.toThrow('Group not found');
+            expect(getGroupDataIdMock).not.toHaveBeenCalled();
         });
     });
 
@@ -108,10 +115,10 @@ describe('group business functions', () => {
 
             changeGroupNameDataMock.mockResolvedValue(mockReturnValue);
 
-            const result = await changeGroupNameBusiness(id, newName);
+            const result = await changeGroupNameBusiness(id, newName, 'owner_1');
 
             expect(changeGroupNameDataMock).toHaveBeenCalledTimes(1);
-            expect(changeGroupNameDataMock).toHaveBeenCalledWith(id, newName);
+            expect(changeGroupNameDataMock).toHaveBeenCalledWith(id, newName, 'owner_1');
             expect(result).toBe(mockReturnValue);
         });
     });
@@ -122,10 +129,10 @@ describe('group business functions', () => {
 
             deleteGroupRepositoryMock.mockResolvedValue(undefined);
 
-            const result = await deleteGroupBusiness(deleteGroupId);
+            const result = await deleteGroupBusiness(deleteGroupId, 'owner_1');
 
             expect(deleteGroupRepositoryMock).toHaveBeenCalledTimes(1);
-            expect(deleteGroupRepositoryMock).toHaveBeenCalledWith(deleteGroupId);
+            expect(deleteGroupRepositoryMock).toHaveBeenCalledWith(deleteGroupId, 'owner_1');
             expect(result).toBeUndefined();
         });
     });

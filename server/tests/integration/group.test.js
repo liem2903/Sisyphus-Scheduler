@@ -55,7 +55,7 @@ describe('getGroup', () => {
             ],
         });
 
-        const req = { query: { group_id: 'group_1' } };
+        const req = { query: { group_id: 'group_1' }, user: { user_id: 'user_1' } };
         const res = mockRes();
 
         await getGroup(req, res);
@@ -73,7 +73,7 @@ describe('getGroup', () => {
     });
 
     it('should return 400 for a group_id that does not exist', async () => {
-        const req = { query: { group_id: 'nonexistent_group' } };
+        const req = { query: { group_id: 'nonexistent_group' }, user: { user_id: 'user_1' } };
         const res = mockRes();
 
         await getGroup(req, res);
@@ -135,7 +135,7 @@ describe('changeGroupName', () => {
             members: [{ friend_id: 'user_1', friend_name: 'Alice' }],
         });
 
-        const req = { body: { id: 'group_1', name: 'New Name' } };
+        const req = { body: { id: 'group_1', name: 'New Name' }, user: { user_id: 'user_1' } };
         const res = mockRes();
 
         await changeGroupName(req, res);
@@ -150,7 +150,7 @@ describe('changeGroupName', () => {
     });
 
     it('should return 400 when the group_id does not exist', async () => {
-        const req = { body: { id: 'nonexistent_group', name: 'Ghost Name' } };
+        const req = { body: { id: 'nonexistent_group', name: 'Ghost Name' }, user: { user_id: 'user_1' } };
         const res = mockRes();
 
         await changeGroupName(req, res);
@@ -175,7 +175,7 @@ describe('deleteGroup', () => {
             ],
         });
 
-        const req = { params: { deleteGroupId: 'group_1' } };
+        const req = { params: { deleteGroupId: 'group_1' }, user: { user_id: 'user_1' } };
         const res = mockRes();
 
         await deleteGroup(req, res);
@@ -191,12 +191,57 @@ describe('deleteGroup', () => {
     });
 
     it('should return 400 when deleting a group_id that does not exist', async () => {
-        const req = { params: { deleteGroupId: 'nonexistent_group' } };
+        const req = { params: { deleteGroupId: 'nonexistent_group' }, user: { user_id: 'user_1' } };
         const res = mockRes();
 
         await deleteGroup(req, res);
 
         expect(res.status).toHaveBeenCalledWith(400);
         expect(res.json).toHaveBeenCalledWith({ status: false });
+    });
+});
+
+// ─────────────────────────────────────────────
+// Ownership: another user's group_id must behave as if it doesn't exist
+// ─────────────────────────────────────────────
+describe('group ownership', () => {
+    const seedOwned = () => seedGroup({
+        group_id: 'group_1',
+        group_name: 'Private Team',
+        group_owner: 'user_1',
+        members: [{ friend_id: 'user_2', friend_name: 'Ben' }],
+    });
+    const intruder = { user_id: 'user_99' };
+
+    it('getGroup returns 400 for a group the user does not own', async () => {
+        await seedOwned();
+        const res = mockRes();
+
+        await getGroup({ query: { group_id: 'group_1' }, user: intruder }, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({ status: false });
+    });
+
+    it('changeGroupName does not rename a group the user does not own', async () => {
+        await seedOwned();
+        const res = mockRes();
+
+        await changeGroupName({ body: { id: 'group_1', name: 'Hijacked' }, user: intruder }, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        const { rows } = await client.query('SELECT group_name FROM public.group WHERE group_id = $1', ['group_1']);
+        expect(rows[0].group_name).toBe('Private Team');
+    });
+
+    it('deleteGroup does not delete a group the user does not own', async () => {
+        await seedOwned();
+        const res = mockRes();
+
+        await deleteGroup({ params: { deleteGroupId: 'group_1' }, user: intruder }, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        const { rows } = await client.query('SELECT * FROM public.group WHERE group_id = $1', ['group_1']);
+        expect(rows).toHaveLength(1);
     });
 });

@@ -9,10 +9,14 @@ export async function getGroupIdsBusiness(user_id) {
     }
 }
 
-export async function getGroupBusiness(group_id) {
+export async function getGroupBusiness(group_id, owner_id) {
     try {
-        let group_name = (await getGroupNameData(group_id))[0].group_name;
-        let temp_ids = await getGroupDataId(group_id);
+        // No row means the group doesn't exist or isn't this user's: same answer either way.
+        const names = await getGroupNameData(group_id, owner_id);
+        if (names.length === 0) throw new Error('Group not found');
+
+        let group_name = names[0].group_name;
+        let temp_ids = await getGroupDataId(group_id, owner_id);
         let user_ids = [];
 
         temp_ids.map((id) => {
@@ -29,18 +33,18 @@ export async function getGroupBusiness(group_id) {
     }
 }
 
-export async function changeGroupNameBusiness(id, newName) {
+export async function changeGroupNameBusiness(id, newName, owner_id) {
     try {
-        return await changeGroupNameData(id, newName);
+        return await changeGroupNameData(id, newName, owner_id);
     } catch (err) {
         console.error(err.message);
         throw new Error(err.message);
     }
 }
 
-export async function deleteGroupBusiness(deleteGroupId) {
+export async function deleteGroupBusiness(deleteGroupId, owner_id) {
     try {
-        await deleteGroupRepository(deleteGroupId);
+        await deleteGroupRepository(deleteGroupId, owner_id);
     } catch (err) {
         console.log(err.message);
         throw err;
