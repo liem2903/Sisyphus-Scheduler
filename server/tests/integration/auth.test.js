@@ -112,16 +112,19 @@ describe("Refreshing tokens", () => {
         const data = await pool.query("SELECT * FROM refresh_tokens WHERE user_id = $1", [info.id]);
 
         expect(data.rowCount).toEqual(0);
+        // A cookie is only cleared on the path it was set on.
         expect(res.clearCookie).toHaveBeenCalledWith("access_token", {
             httpOnly: true,
             sameSite: "lax",
             secure: false,
+            path: "/",
         });
 
         expect(res.clearCookie).toHaveBeenCalledWith("refresh_token", {
             httpOnly: true,
             sameSite: "lax",
             secure: false,
+            path: "/api/auth/refresh",
         });
 
         expect(res.status).toHaveBeenCalledWith(200);

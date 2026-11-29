@@ -9,12 +9,21 @@ import {
      createAccessTokenBusiness,     
      rotateRefreshToken,
      logoutBusiness,
-     getTimezoneBusiness
+     getTimezoneBusiness,
+     createLoginTicket,
+     verifyLoginTicket
     } from "../business/authBusiness.js";
 import dotenv from 'dotenv';
 dotenv.config();
 
 import { redis } from "../redis.js";
+
+const LOGIN_TICKET_COOKIE = {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    path: "/api/auth",
+};
 
 export async function getGoogleDetails(req, res) {
     try {
@@ -34,26 +43,27 @@ export async function getGoogleDetails(req, res) {
         }      
         
         let expiry_time = Date.now() + expires_in * 1000;
-        redis.set(`google:access:${user.id}`, {access_token, expiry_time, time_zone});
+        await redis.set(`google:access:${user.id}`, {access_token, expiry_time, time_zone});
 
         if (refresh_token) {
             await storeRefreshGoogle(user.id, refresh_token);
         }
-        
+
+        // Only now has the user proven who they are: let this browser open a session.
+        res.cookie("login_ticket", createLoginTicket(user.id), { ...LOGIN_TICKET_COOKIE, maxAge: 5 * 60 * 1000 });
         res.status(200).json({data: user.id, success: true});
     } catch (err) { 
         console.log(err.message);
-        res.status(400).json({success: false, message: err});
+        res.status(400).json({success: false, message: err.message});
     }
 };
 
 export async function createRefreshToken(req, res) {
     try {
-        const { user_id } = req.body;
+        const user_id = verifyLoginTicket(req.cookies?.login_ticket);
 
         if (!user_id) {
-            res.status(400).json({success: false, message: "User Id doesn't exist"}) 
-            return
+            return res.status(401).json({success: false, message: "Sign in with Google first"});
         }
 
         const refresh_token = await createRefreshTokenLogic();
@@ -71,17 +81,16 @@ export async function createRefreshToken(req, res) {
         res.status(201).json({success: true});
     } catch (err) {
         console.log(err.message);
-        res.status(400).json({success: false, message: err});
+        res.status(400).json({success: false, message: err.message});
     }
 }
 
 export async function createAccessToken(req, res) {
     try {
-        const { user_id } = req.body;
+        const user_id = verifyLoginTicket(req.cookies?.login_ticket);
 
         if (!user_id) {
-            res.status(400).json({status: false, err: "No user_id"});
-            return
+            return res.status(401).json({success: false, message: "Sign in with Google first"});
         }
         const access_token = await createAccessTokenBusiness(user_id);
 
@@ -92,11 +101,13 @@ export async function createAccessToken(req, res) {
             path:  "/",
             maxAge: 30 * 24 * 60 * 60 * 1000
         })
-        
+        // The access token is the last step of login, so the ticket is spent.
+        res.clearCookie("login_ticket", LOGIN_TICKET_COOKIE);
+
         res.status(201).json({success: true});
     } catch (err) {
         console.log(err.message);
-        res.status(400).json({success: false, message: err});
+        res.status(400).json({success: false, message: err.message});
     }
 }
 
@@ -129,7 +140,7 @@ export async function refresh(req, res) {
         res.status(200).json({success: true});
     } catch (err) {
         console.log(err.message);
-        res.status(400).json({success: false, message: err});
+        res.status(400).json({success: false, message: err.message});
     }
 }
 
@@ -147,16 +158,19 @@ export async function logout(req, res) {
         let user_id = req.user.user_id;
         await logoutBusiness(user_id);
 
+        // A cookie is only cleared on the path it was set on.
         res.clearCookie("access_token", {
             httpOnly: true,
             sameSite: "lax",
             secure: false,
+            path: "/",
         });
 
         res.clearCookie("refresh_token", {
             httpOnly: true,
             secure: false,
             sameSite: "lax",
+            path: "/api/auth/refresh",
         })
 
         return res.status(200).json({success: true});

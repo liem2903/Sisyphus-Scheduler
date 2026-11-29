@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken";
 import dotenv from 'dotenv';
-import { checkRefreshToken, getRefreshToken, refreshAccessToken } from "../data_access/authRepository.js";
+import { checkRefreshToken } from "../data_access/authRepository.js";
+import { getGoogleAccess } from "../business/googleAccessBusiness.js";
 dotenv.config();
-import {redis} from '../redis.js';
 export function authMiddleware(req, res, next) {
     const token = req.cookies.access_token;
     
@@ -39,28 +39,18 @@ export async function refreshMiddleware(req, res, next) {
     req.refreshToken = token;
     next();
 }
-// Just generate an access token and put it in res.  
+// Puts a working Google access token and the user's time zone on req.
 export async function googleAuthMiddleware(req, res, next) {
-    const user_id = req.user.user_id;
-    const { expiry_time, time_zone } = await redis.get(`google:access:${user_id}`);
+    let access;
 
-    if (Date.now() >= expiry_time) {
-        const refresh_token = await getRefreshToken(user_id);
-    
-        const { access_token, expires_in } = await refreshAccessToken(refresh_token);
+    try {
+        access = await getGoogleAccess(req.user.user_id);
+    } catch (err) {
+        console.log(err.message);
+        return res.status(401).json({error: 'Google session expired'});
+    }
 
-        const expiry_time = Date.now() + expires_in * 1000;
-        if (access_token) {
-            await redis.set(`google:access:${user_id}`, { access_token, expiry_time, time_zone })
-        } else {
-            console.log("SOMETHING WRONG");
-        }
-     } 
-
-    const { access_token } = await redis.get(`google:access:${user_id}`);
-    
-    req.access_token = access_token;
-    req.time_zone = time_zone;
+    req.access_token = access.access_token;
+    req.time_zone = access.time_zone;
     next();
 }
-// To do - check user first and then do the refresh stuff.

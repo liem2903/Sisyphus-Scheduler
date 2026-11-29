@@ -69,6 +69,26 @@ export async function createAccessTokenBusiness(user_id) {
     return jwt.sign(user, process.env.ACCESS_TOKEN_ENCRYPTION_KEY, {expiresIn: "15m",});
 }
 
+// A short-lived proof that this browser just finished a Google login, so the session endpoints
+// can't be used to mint tokens for an arbitrary user_id. Signed with its own key so a ticket
+// can never pass as an access token.
+const loginTicketKey = () => `${process.env.ACCESS_TOKEN_ENCRYPTION_KEY}:login-ticket`;
+
+export function createLoginTicket(user_id) {
+    return jwt.sign({ user_id }, loginTicketKey(), { expiresIn: "5m" });
+}
+
+// The user_id the ticket was issued for, or null if it is missing, forged or expired.
+export function verifyLoginTicket(ticket) {
+    if (!ticket) return null;
+
+    try {
+        return jwt.verify(ticket, loginTicketKey()).user_id ?? null;
+    } catch {
+        return null;
+    }
+}
+
 export async function logoutBusiness(user_id) {
     try {
         return await logoutData(user_id);

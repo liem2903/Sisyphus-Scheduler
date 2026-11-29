@@ -21,10 +21,10 @@ export function AuthProvider({children}: {children: ReactNode}) {
                 await api.get('/auth/me');
                 setStatus("authenticated");
             } catch (err: any) {
-                if (err.response.status == 401) {        
-                    setStatus("unauthenticated");
-                }   
-                
+                // Any failure (401, server down, network error) means we can't confirm a session.
+                // Leaving the status at "loading" would show the spinner forever.
+                setStatus("unauthenticated");
+
                 console.error("Error checking user authentication:", err);
             }
         }
