@@ -11,7 +11,7 @@ export async function getCalender(req, res) {
         let calendar = await getCalenderBusiness(access_token, time_min, time_max);        
         return res.status(200).json({success: true, data: calendar.items})
     } catch (err) {
-        return res.status(400).json({success: false})
+        return res.status(400).json({success: false, error: err.message})
     }
 }
 
@@ -23,7 +23,7 @@ export async function createEvent(req, res) {
         await createEventBusiness(access_token, eventText, time_zone);
         return res.status(200).json({success: true});
     } catch (err) {
-        return res.status(400).json({success: false});
+        return res.status(400).json({success: false, error: err.message});
     }
 }
 
@@ -34,6 +34,6 @@ export async function deleteEvent(req, res) {
         await deleteEventBusiness(access_token, deletedEvent);
         return res.status(200).json({success: true});
     } catch (err) {
-        return res.status(400).json({success: false});
+        return res.status(400).json({success: false, error: err.message});
     }
 }

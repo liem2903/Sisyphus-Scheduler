@@ -18,8 +18,9 @@ describe("Unit Test Calendar 1: Event Creation Tests", () => {
         }
 
         const result = parseClaudeResponse(event);
+        // Google's all-day end date is exclusive, so a one-day event ends the next day.
         let start = DateTime.fromISO("2026-03-29").toISODate();
-        let end = DateTime.fromISO("2026-03-29").toISODate(); 
+        let end = DateTime.fromISO("2026-03-30").toISODate(); 
 
         const expectedBody = {
             summary: event.prompt,
