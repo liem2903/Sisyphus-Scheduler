@@ -1,5 +1,5 @@
 // Auth: login, session cookies, logout and the Google-token middleware.
-// Each test states the behaviour the feature should have; they fail against today's code.
+// Each test pins down behaviour that was once broken, so a regression shows up here first.
 import { jest, describe, test, expect, beforeEach } from '@jest/globals';
 import { makeRes, routeQueries, rows } from './helpers.js';
 
