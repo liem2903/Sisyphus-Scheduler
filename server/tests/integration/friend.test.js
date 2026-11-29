@@ -205,8 +205,10 @@ describe("Friend Controller Integration Tests", () => {
         });
 
         test("Happy Path", async () => {
+            // Only the request's recipient can decline it.
             const req = {
-                body: { id: request_id }
+                body: { id: request_id },
+                user: { user_id: test_user.user_id }
             };
 
             const res = makeRes();

@@ -18,10 +18,10 @@ function GroupLoadZone({friend, groupName, openAddGroup, addFriend}: Prop) {
 
     const handleClick = async () => {
         try {
-            api.post('/friend/create-group', {groupName, friend}, {withCredentials: true});
+            await api.post('/friend/create-group', {groupName, friend}, {withCredentials: true});
             openAddGroup(false);
         } catch (err: any) {
-            console.log(err.response.data.error)
+            console.log(err.response?.data?.error ?? err.message)
         }
      }
 

@@ -35,7 +35,10 @@ export async function getGroupBusiness(group_id, owner_id) {
 
 export async function changeGroupNameBusiness(id, newName, owner_id) {
     try {
-        return await changeGroupNameData(id, newName, owner_id);
+        const name = typeof newName === 'string' ? newName.trim() : '';
+        if (!name) throw new Error('Group name cannot be empty');
+
+        return await changeGroupNameData(id, name, owner_id);
     } catch (err) {
         console.error(err.message);
         throw new Error(err.message);

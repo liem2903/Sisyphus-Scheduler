@@ -66,22 +66,23 @@ export async function postFriendRequest(req, res) {
 export async function declineFriendRequest(req, res) {
     try {
         let { id } = req.body;
+        let current_user = req.user.user_id;
 
-        await setFriendRequestBusiness("Declined", id, null, null);
+        await setFriendRequestBusiness("Declined", id, current_user);
         res.status(200).json({status: true})
     } catch (err) {
-        res.status(400).json({status: false})
+        res.status(400).json({status: false, error: err.message})
     }
 }
 
 export async function acceptFriendRequest(req, res) {
     try {
-        let { id, from_user } = req.body;
+        let { id } = req.body;
         let current_user = req.user.user_id;
-        await setFriendRequestBusiness("Accepted", id, from_user, current_user);
+        await setFriendRequestBusiness("Accepted", id, current_user);
         res.status(200).json({status: true})
     } catch (err) {
-        res.status(400).json({status: false})
+        res.status(400).json({status: false, error: err.message})
     }
 }
 

@@ -16,7 +16,7 @@ function RequestsButton ({friendRequests, setRequests, setFriendList}: prop) {
     const [ popUp, setPopup ] = useState(false);
 
     const handleAccept = async (req: friendRequest) => {
-        await api.patch('/friend/accept-friend-request', {id: req.id, from_user: req.from_user},  {withCredentials: true});
+        await api.patch('/friend/accept-friend-request', {id: req.id},  {withCredentials: true});
 
         const tempReqList = friendRequests.filter((value) => value.id != req.id);
 
@@ -27,7 +27,8 @@ function RequestsButton ({friendRequests, setRequests, setFriendList}: prop) {
     }   
 
     const handleDecline = async (req: friendRequest) => {
-        api.patch('/friend/decline-friend-request', {id: req.id});
+        // Only drop it from the list once the server has recorded the decline.
+        await api.patch('/friend/decline-friend-request', {id: req.id});
 
         const tempReqList = friendRequests.filter((value) => value.id != req.id);
 

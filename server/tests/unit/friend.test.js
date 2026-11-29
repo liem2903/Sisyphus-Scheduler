@@ -124,14 +124,25 @@ describe("All unit tests", () => {
     })
 
     describe("Unit Test Friend 2: Setting Friend Requests", () => {
+        // The new friend comes from the stored request (from_user), not from anything the client sends.
         test("Accepted Happy Path Test", async () => {
+            setFriendRequestDataMock.mockResolvedValue({from_user: "lily_id", to_user: "benjamin_id"});
             get_username_mock.mockReturnValueOnce({name: "Lily"}).mockReturnValueOnce({name: "Benjamin"});
-            const res = await setFriendRequestBusiness("Accepted", "input_test", "input_test2", "input_3")
+
+            const res = await setFriendRequestBusiness("Accepted", "request_1", "benjamin_id");
+
+            expect(setFriendRequestDataMock).toHaveBeenCalledWith("Accepted", "request_1", "benjamin_id");
+            expect(createFriendMock).toHaveBeenCalledWith("lily_id", "benjamin_id", "Lily");
+            expect(createFriendMock).toHaveBeenCalledWith("benjamin_id", "lily_id", "Benjamin");
             expect(res).toEqual({friend_name: "Lily"});
         })
 
         test("Declined Happy Path Test", async () => {
-            const res = await setFriendRequestBusiness("Declined", "input_test", "input_test2", "input_3");
+            setFriendRequestDataMock.mockResolvedValue({from_user: "lily_id", to_user: "benjamin_id"});
+
+            const res = await setFriendRequestBusiness("Declined", "request_1", "benjamin_id");
+
+            expect(createFriendMock).not.toHaveBeenCalled();
             expect(res).toBeUndefined();
         })
     });    
@@ -180,14 +191,11 @@ describe("getAvailabilitiesBusiness", () => {
 
     isFriendsMock.mockReturnValue(true);
 
-    redisGetMock
-      .mockResolvedValueOnce({
-        expiry_time: fakeNow + 5000,
-        time_zone: "Australia/Sydney",
-      })
-      .mockResolvedValueOnce({
-        access_token: "friend-access-token",
-      });
+    redisGetMock.mockResolvedValueOnce({
+      access_token: "friend-access-token",
+      expiry_time: fakeNow + 5000,
+      time_zone: "Australia/Sydney",
+    });
 
     getBusyPeriodsMock
       .mockResolvedValueOnce([{ start: "friend-busy-1", end: "friend-busy-2" }])
@@ -203,8 +211,8 @@ describe("getAvailabilitiesBusiness", () => {
 
     expect(isFriendsMock).toHaveBeenCalledWith(1, 2);
 
-    expect(redisGetMock).toHaveBeenNthCalledWith(1, "google:access:2");
-    expect(redisGetMock).toHaveBeenNthCalledWith(2, "google:access:2");
+    expect(redisGetMock).toHaveBeenCalledTimes(1);
+    expect(redisGetMock).toHaveBeenCalledWith("google:access:2");
 
     expect(getBusyPeriodsMock).toHaveBeenNthCalledWith(
       1,
