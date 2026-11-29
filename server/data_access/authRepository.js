@@ -96,13 +96,12 @@ export async function storeRefreshTokenData(refresh_token, user_id, expires_at) 
 
 export async function checkRefreshToken(refresh_token) {
     try {
+        // Expired tokens are rejected here; the cookie's maxAge is only a hint to the browser.
         const data = await pool.query(
-            `SELECT user_id FROM public.refresh_tokens WHERE refresh_token = $1`, [refresh_token]
+            `SELECT user_id FROM public.refresh_tokens WHERE refresh_token = $1 AND expires_at > NOW()`, [refresh_token]
         )
-        
-        console.log(data.rows[0]);
 
-        return data.rows[0].user_id;
+        return data.rows[0]?.user_id ?? null;
     } catch (err) {
        return null;
     }
